@@ -56,6 +56,41 @@ const targetLocations = [
   "Kranj",
 ];
 
+async function authenticateToken(req, res, next) {
+  res.header("Cache-Control", "no-store");
+
+  const authorization = req.headers.authorization || "";
+  const bearerMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+
+  console.log("bearerMatch: ", bearerMatch);
+
+  if (!bearerMatch) {
+    const message = authorization ? "Invalid or expired token" : "Token missing";
+    return res.status(401).send({ message });
+  }
+
+  try {
+   console.log("BEARER: ", bearerMatch[1]);
+
+ 
+    const decoded = jwt.verify(bearerMatch[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+
+    console.log("DECODED: ", bearerMatch[1]);
+
+    if (!decoded || typeof decoded !== "object" || !decoded.sub) {
+      return res.status(401).send({ message: "Invalid or expired token" });
+    }
+
+    req.user = decoded;
+  } catch (error) {
+    return res.status(401).send({ message: "Invalid or expired token" });
+  }
+}
+
+
+
 function parseId(value) {
   const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
@@ -100,7 +135,7 @@ function randomLocation() {
  *       '502':
  *         description: User or store service unavailable or returned invalid data
  */
-app.post("/receipt/:user_id", async (req, res) => {
+app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
   const userId = parseId(req.params.user_id);
   if (!userId) {
     return res.status(400).json({ error: "A valid user_id is required" });
@@ -304,7 +339,7 @@ app.post("/receipt/:user_id", async (req, res) => {
  *       '500':
  *         description: Unable to create receipt item
  */
-app.post("/receipt_item/", async (req, res) => {
+app.post("/receipt_item/",authenticateToken,  async (req, res) => {
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     return res.status(400).json({ error: "A JSON request body is required" });
   }
@@ -366,7 +401,7 @@ app.post("/receipt_item/", async (req, res) => {
  *       '500':
  *         description: Unable to create shipment
  */
-app.post("/shipment", async (req, res) => {
+app.post("/shipment",authenticateToken,  async (req, res) => {
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     return res.status(400).json({ error: "A JSON request body is required" });
   }
@@ -462,7 +497,7 @@ app.post("/shipment", async (req, res) => {
  *       '500':
  *         description: Unable to cancel shipment
  */
-app.delete("/shipment/cancel/:shipment_id", async (req, res) => {
+app.delete("/shipment/cancel/:shipment_id",authenticateToken, async (req, res) => {
   const shipmentId = parseId(req.params.shipment_id);
   if (!shipmentId) {
     return res.status(400).json({ error: "Invalid shipment ID" });
@@ -559,7 +594,7 @@ app.delete("/shipment/cancel/:shipment_id", async (req, res) => {
  *       '500':
  *         description: Unable to update shipment
  */
-app.put("/shipment/:shipment_id", async (req, res) => {
+app.put("/shipment/:shipment_id",authenticateToken,  async (req, res) => {
   const shipmentId = parseId(req.params.shipment_id);
   if (!shipmentId) {
     return res.status(400).json({ error: "A valid shipment ID is required" });
@@ -655,7 +690,7 @@ app.put("/shipment/:shipment_id", async (req, res) => {
  *       '500':
  *         description: Unable to get shipments
  */
-app.get("/shipment/:user_id", async (req, res) => {
+app.get("/shipment/:user_id",authenticateToken, async (req, res) => {
   const userId = parseId(req.params.user_id);
   if (!userId) {
     return res.status(400).json({ error: "A valid user_id is required" });
@@ -700,7 +735,7 @@ app.get("/shipment/:user_id", async (req, res) => {
  *       '500':
  *         description: Unable to get receipts
  */
-app.get("/receipts/:user_id", async (req, res) => {
+app.get("/receipts/:user_id",authenticateToken,  async (req, res) => {
   const userId = parseId(req.params.user_id);
   if (!userId) {
     return res.status(400).json({ error: "A valid user_id is required" });
@@ -757,7 +792,7 @@ app.get("/receipts/:user_id", async (req, res) => {
  *       '500':
  *         description: Unable to restart shipment
  */
-app.put("/shipment/restart/:shipment_id", async (req, res) => {
+app.put("/shipment/restart/:shipment_id",authenticateToken,  async (req, res) => {
   const shipmentId = parseId(req.params.shipment_id);
   if (!shipmentId) {
     return res.status(400).json({ error: "A valid shipment_id is required" });
@@ -840,7 +875,7 @@ app.put("/shipment/restart/:shipment_id", async (req, res) => {
  *       '500':
  *         description: Unable to delete expired shipments
  */
-app.delete("/shipment", async (req, res) => {
+app.delete("/shipment", authenticateToken,  async (req, res) => {
   let connection;
   try {
     connection = await mysql.createConnection(dbConfig);

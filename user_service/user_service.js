@@ -635,7 +635,7 @@ app.post("/validate", async (req, res) => {
   try {
     connection = await mysql.createConnection(dbConfig);
     const [rows] = await connection.execute(
-      "SELECT id, username, email FROM users WHERE username = ? AND password = ?",
+      "SELECT id, username, email, status FROM users WHERE username = ? AND password = ?",
       [username.trim(), password],
     );
 
@@ -649,13 +649,13 @@ app.post("/validate", async (req, res) => {
  console.log("USER VALIDATE ID: ",rows[0].id );
  const userId= rows[0].id;
 
-const payload = { sub: String(userId), name: rows[0].username, role: 'user' };
+const payload = { sub: String(userId), name: rows[0].username, role: rows[0].status};
 const secret = process.env.JWT_SECRET;
 
 console.log("SSSSECRET: ",secret );
 
 const token = jwt.sign(payload, secret, {
-  expiresIn: '45m'
+  expiresIn: '3m'
 });
 
 ////////////

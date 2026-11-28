@@ -46,6 +46,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_STORE_DATABASE}
+      
     ports:
       - "3301:3306"
     volumes:
@@ -80,6 +81,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_STORE_NAME}
+      JWT_SECRET: ${JWT_SECRET}
 
       USER_SERVICE_URL: http://user_app:3002
       PAYMENT_SERVICE_URL: http://payment_app:3003
@@ -134,6 +136,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NOTIFICATION_NAME}
+
 
       STORE_SERVICE_URL: http://store_app:3001
       USER_SERVICE_URL: http://user_app:3002
@@ -244,6 +247,7 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_PAYMENT_NAME}
+      JWT_SECRET: ${JWT_SECRET}
 
       STORE_SERVICE_URL: http://store_app:3001
       USER_SERVICE_URL: http://user_app:3002
@@ -255,8 +259,6 @@ services:
       - /usr/src/app/node_modules
     networks:
       - app_network
-
-
 
 volumes:
   store_db_data:

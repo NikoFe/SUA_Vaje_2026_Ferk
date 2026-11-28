@@ -15,3 +15,11 @@ Check if req.body is not empty and includes every needed param for all endpoints
 fix register in docker compose
 
 fix delete single preference in profile (maybe only an issue in compose)
+
+update the user update function in the profile so that the token also updates (if the usrname was changed!)
+
+product update needs to check admin privalages!
+
+Vprašaj profesorja za admin
+
+new cart item notification toggle not working

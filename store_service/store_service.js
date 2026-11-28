@@ -4,6 +4,7 @@ const mysql = require("mysql2/promise");
 const swaggerJsdoc = require("swagger-jsdoc");
 const fastifySwagger = require("@fastify/swagger");
 const fastifySwaggerUi = require("@fastify/swagger-ui");
+const jwt = require("jsonwebtoken");
 
 const app = Fastify({ logger: true });
 const PORT = 3001;
@@ -15,6 +16,9 @@ const swaggerDocs = swaggerJsdoc({
       version: "1.0.0",
     },
     servers: [{ url: `http://localhost:${PORT}` }],
+
+    //////////////////////////////////////////////
+    //////////////////////////////////////////////
   },
   apis: [__filename],
 });
@@ -32,6 +36,41 @@ if (process.env.NODE_ENV === "test") {
   require("dotenv").config({ path: "./.env.test" });
 } else {
   require("dotenv").config({ path: "./.env" });
+}
+
+app.decorateRequest("user", null);
+
+//preHandler function in Fastify, because fastify uses preHandlers and not the same middleware as express
+async function authenticateToken(request, reply) {
+  reply.header("Cache-Control", "no-store");
+
+  const authorization = request.headers.authorization || "";
+  const bearerMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+
+  console.log("bearerMatch: ", bearerMatch);
+
+  if (!bearerMatch) {
+    const message = authorization ? "Invalid or expired token" : "Token missing";
+    return reply.code(401).send({ message });
+  }
+
+  try {
+   console.log("BEARER: ", bearerMatch[1]);
+
+
+    const decoded = jwt.verify(bearerMatch[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+
+    console.log("DECODED: ", bearerMatch[1]);
+    if (!decoded || typeof decoded !== "object" || !decoded.sub) {
+      return reply.code(401).send({ message: "Invalid or expired token" });
+    }
+
+    request.user = decoded;
+  } catch (error) {
+    return reply.code(401).send({ message: "Invalid or expired token" });
+  }
 }
 
 const dbConfig = {
@@ -143,7 +182,7 @@ async function requireAdmin(userId, reply) {
  *       '500':
  *         description: Unable to update stock
  */
-app.put("/stock/:product_id", async (request, reply) => {
+app.put("/stock/:product_id", { preHandler: authenticateToken }, async (request, reply) => {
   //const productId = parseInt(request.params.product_id);
  const productId =parseInt(request.params.product_id);
 
@@ -202,7 +241,7 @@ app.put("/stock/:product_id", async (request, reply) => {
  *       '500':
  *         description: Unable to get products
  */
-app.get("/", async (_request, reply) => {
+app.get("/", { preHandler: authenticateToken }, async (_request, reply) => {
   let connection;
   try {
     connection = await mysql.createConnection(dbConfig);
@@ -240,7 +279,7 @@ app.get("/", async (_request, reply) => {
  *       '500':
  *         description: Unable to get product
  */
-app.get("/:id", async (request, reply) => {
+app.get("/:id", { preHandler: authenticateToken }, async (request, reply) => {
   //const productId = parseInt(request.params.id);
 
   const productId = parseInt(request.params.id);
@@ -279,7 +318,7 @@ app.get("/:id", async (request, reply) => {
  *       '500':
  *         description: Unable to get comments
  */
-app.get("/comments", async (_request, reply) => {
+app.get("/comments", { preHandler: authenticateToken }, async (_request, reply) => {
   let connection;
   try {
     connection = await mysql.createConnection(dbConfig);
@@ -316,7 +355,7 @@ app.get("/comments", async (_request, reply) => {
  *       '500':
  *         description: Unable to get comments
  */
-app.get("/comments/:id", async (request, reply) => {
+app.get("/comments/:id", { preHandler: authenticateToken }, async (request, reply) => {
  // const productId = parseInt(request.params.id);
  const productId = parseInt(request.params.id);
   if (productId === null) {
@@ -396,7 +435,7 @@ app.get("/comments/:id", async (request, reply) => {
  *       '500':
  *         description: Unable to create product
  */
-app.post("/:user_id", async (request, reply) => {
+app.post("/:user_id", { preHandler: authenticateToken }, async (request, reply) => {
   const userId = parseInt(request.params.user_id);
   if (userId === null) {
     return reply.code(400).send({ error: "A valid user_id is required" });
@@ -515,7 +554,7 @@ app.post("/:user_id", async (request, reply) => {
  *       '500':
  *         description: Unable to update product
  */
-app.put("/:id", async (request, reply) => {
+app.put("/:id", { preHandler: authenticateToken }, async (request, reply) => {
   const productId = parseInt(request.params.id);
   if (productId === null) {
     return reply.code(400).send({ error: "A valid product ID is required" });
@@ -621,7 +660,7 @@ app.put("/:id", async (request, reply) => {
  *       '500':
  *         description: Unable to delete product
  */
-app.delete("/:id", async (request, reply) => {
+app.delete("/:id", { preHandler: authenticateToken }, async (request, reply) => {
   const productId = parseInt(request.params.id);
   if (productId === null) {
     return reply.code(400).send({ error: "A valid product ID is required" });
@@ -690,7 +729,7 @@ app.delete("/:id", async (request, reply) => {
  *       '500':
  *         description: Unable to create comment
  */
-app.post("/comments", async (request, reply) => {
+app.post("/comments", { preHandler: authenticateToken }, async (request, reply) => {
   if (!isRequestBody(request.body)) {
     return reply.code(400).send({ error: "A JSON request body is required" });
   }
@@ -778,7 +817,7 @@ app.post("/comments", async (request, reply) => {
  *       '500':
  *         description: Unable to update comment
  */
-app.put("/comments/:id", async (request, reply) => {
+app.put("/comments/:id", { preHandler: authenticateToken }, async (request, reply) => {
   const commentId = parseInt(request.params.id);
   if (commentId === null) {
     return reply.code(400).send({ error: "A valid comment ID is required" });
@@ -869,7 +908,7 @@ app.put("/comments/:id", async (request, reply) => {
  *       '500':
  *         description: Unable to delete comment
  */
-app.delete("/comments/:id", async (request, reply) => {
+app.delete("/comments/:id", { preHandler: authenticateToken }, async (request, reply) => {
   const commentId = parseInt(request.params.id);
   if (commentId === null) {
     return reply.code(400).send({ error: "A valid comment ID is required" });
