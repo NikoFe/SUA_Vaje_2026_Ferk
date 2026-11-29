@@ -4,6 +4,9 @@ const mysql = require("mysql2/promise");
 const { randomInt } = require("node:crypto");
 const swaggerJsdoc = require("swagger-jsdoc");
 const swaggerUi = require("swagger-ui-express");
+const jwt = require('jsonwebtoken');
+
+
 
 const app = express();
 const PORT = 3003;
@@ -56,39 +59,44 @@ const targetLocations = [
   "Kranj",
 ];
 
-async function authenticateToken(req, res, next) {
+function authenticateToken(req, res, next) {
   res.header("Cache-Control", "no-store");
 
   const authorization = req.headers.authorization || "";
   const bearerMatch = authorization.match(/^Bearer\s+(\S+)$/i);
 
-  console.log("bearerMatch: ", bearerMatch);
-
+  console.log("BEARER MATCH: ", bearerMatch);
   if (!bearerMatch) {
     const message = authorization ? "Invalid or expired token" : "Token missing";
     return res.status(401).send({ message });
   }
 
+  let decoded;
   try {
-   console.log("BEARER: ", bearerMatch[1]);
-
- 
-    const decoded = jwt.verify(bearerMatch[1], process.env.JWT_SECRET, {
+    decoded = jwt.verify(bearerMatch[1], process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
-
-    console.log("DECODED: ", bearerMatch[1]);
-
-    if (!decoded || typeof decoded !== "object" || !decoded.sub) {
-      return res.status(401).send({ message: "Invalid or expired token" });
-    }
-
-    req.user = decoded;
   } catch (error) {
     return res.status(401).send({ message: "Invalid or expired token" });
   }
+
+  if (!decoded || typeof decoded !== "object" || !decoded.sub) {
+    return res.status(401).send({ message: "Invalid or expired token" });
+  }
+
+  req.user = decoded;
+  return next();
 }
 
+function fetchStoreService(req, url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const authorization = req.headers.authorization;
+  if (authorization) {
+    headers.Authorization = authorization;
+  }
+
+  return fetch(url, { ...options, headers });
+}
 
 
 function parseId(value) {
@@ -174,7 +182,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
       return res.status(502).json({ error: "Cart service returned invalid items" });
     }
 
-    const individualResponse = await fetch(
+    const individualResponse = await fetchStoreService(req,
       `${STORE_SERVICE_URL}/${encodeURIComponent(productId)}`,
     );
     if (individualResponse.status === 404) {
@@ -214,7 +222,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
   for (const item of cartItems) {
     const productId = parseId(item.product_id);
     const amount = parseId(item.amount);
-    const individualResponse = await fetch(
+    const individualResponse = await fetchStoreService(req,
       `${STORE_SERVICE_URL}/${encodeURIComponent(productId)}`,
     );
     if (!individualResponse.ok) {
@@ -227,7 +235,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
       return res.status(502).json({ error: "Store service returned invalid data" });
     }
 
-    const updatedStock = await fetch(
+    const updatedStock = await fetchStoreService(req,
       `${STORE_SERVICE_URL}/stock/${encodeURIComponent(productId)}`,
       {
         method: "PUT",
@@ -498,12 +506,15 @@ app.post("/shipment",authenticateToken,  async (req, res) => {
  *         description: Unable to cancel shipment
  */
 app.delete("/shipment/cancel/:shipment_id",authenticateToken, async (req, res) => {
+  console.log("A");
   const shipmentId = parseId(req.params.shipment_id);
+  console.log("ShipmentId: ", shipmentId);
   if (!shipmentId) {
     return res.status(400).json({ error: "Invalid shipment ID" });
   }
+  console.log("B");
   const userId = parseId(req.body && req.body.user_id);
-
+  console.log("C");
   let connection;
   try {
     connection = await mysql.createConnection(dbConfig);
@@ -511,6 +522,8 @@ app.delete("/shipment/cancel/:shipment_id",authenticateToken, async (req, res) =
       "UPDATE shipment SET status = 'CANCELLED' WHERE id = ?",
       [shipmentId]
     );
+   console.log("D");
+
     if (result.affectedRows === 0) {
       const [shipments] = await connection.execute(
         "SELECT id FROM shipment WHERE id = ? LIMIT 1",
@@ -520,7 +533,7 @@ app.delete("/shipment/cancel/:shipment_id",authenticateToken, async (req, res) =
         return res.status(404).json({ error: "Shipment not found" });
       }
     }
-
+    console.log("E");
     if (userId) {
       try {
         const notificationResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
@@ -543,6 +556,7 @@ app.delete("/shipment/cancel/:shipment_id",authenticateToken, async (req, res) =
         console.error("Unable to notify about shipment cancellation:", notificationError);
       }
     }
+    console.log("F");
 
     return res.status(200).json({ shipment_id: shipmentId, status: "CANCELLED" });
 

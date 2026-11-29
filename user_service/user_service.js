@@ -3,15 +3,12 @@ const cors = require("cors");
 const mysql = require("mysql2/promise");
 const swaggerJsdoc = require("swagger-jsdoc");
 const swaggerUi = require("swagger-ui-express");
+const jwt = require('jsonwebtoken');
+
 
 const app = express();
 const PORT = 3002;
 
-
-
-
-
-const jwt = require('jsonwebtoken');
 
 const swaggerDocs = swaggerJsdoc({
   definition: {
@@ -655,7 +652,7 @@ const secret = process.env.JWT_SECRET;
 console.log("SSSSECRET: ",secret );
 
 const token = jwt.sign(payload, secret, {
-  expiresIn: '3m'
+  expiresIn: '40s'
 });
 
 ////////////
@@ -707,12 +704,16 @@ const token = jwt.sign(payload, secret, {
  *         description: Unable to create user
  */
 app.post("/create", async (req, res) => {
+  console.log("CREATING USER!");
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     return res.status(400).json({ error: "A JSON request body is required" });
   }
 
+
+
   const { id, username, email, password } = req.body;
   const userId = Number(id);
+  console.log("userId: ",userId );
   if (
     !Number.isSafeInteger(userId) ||
     userId <= 0 ||
@@ -726,6 +727,11 @@ app.post("/create", async (req, res) => {
     return res.status(400).json({ error: "Valid user details are required" });
   }
 
+  console.log("username: ", username);
+  console.log("password: ", password);
+  console.log("email: ", email);
+
+  console.log("A");
   let connection;
   try {
     connection = await mysql.createConnection(dbConfig);
@@ -741,7 +747,7 @@ app.post("/create", async (req, res) => {
       'INSERT INTO users VALUES (?, ?, ?, ?, "user", 0)',
       [userId, username.trim(), password, email.trim()],
     );
-
+   console.log("B");
     await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -752,10 +758,12 @@ app.post("/create", async (req, res) => {
         marked_needed_to_delete: 0,
       }),
     });
+    console.log("C");
     await fetch(`${NOTIFICATION_SERVICE_URL}/notification_preferences/${userId}`, {
       method: "POST",
     });
 
+     console.log("D");
     return res.status(201).json({ output: result });
   } catch (error) {
     console.error("Error creating user:", error);

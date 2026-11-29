@@ -8,8 +8,6 @@ const jwt = require('jsonwebtoken');
 const  cookieParser =require('cookie-parser');
 app.use(cookieParser());
 
-
-
 const STORE_PORT = 3001;
 const PROFILE_PORT = 3002;
 const PAYMENT_PORT = 3003;
@@ -50,7 +48,6 @@ const AUTH_COOKIE_OPTIONS = {
 function fetchService(req, url, options = {}) {
   const headers = { ...(options.headers || {}) };
   const token = req.cookies && req.cookies[AUTH_COOKIE_NAME];
-  console.log("TTTTTTTTTTTOKEN: ", token);
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -719,16 +716,7 @@ app.delete("/user/cart/"/**/, async (req, res) => {
      // body: JSON.stringify({ user_id: req.session.userId }),
     });
 
-        /*
-         const response = await fetch(
-             `${PAYMENT_SERVICE_URL}/receipt/`+ req.session.userId ,
-             {
-             method: "POST",
-             headers: { "Content-Type": "application/json" },
-             }
-         );*/
-
-    console.log("RESPONSE: ", response)
+    console.log("POST POST POST RESPONSE: ", response)
     //const result = await response.json();
          const result = await response.json();
 
@@ -755,17 +743,6 @@ app.delete("/user/cart/"/**/, async (req, res) => {
             })
      // body: JSON.stringify({ user_id: req.session.userId }),
     });
-
-         /*
-        const response = await fetch(`${PAYMENT_SERVICE_URL}/receipt_item`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                product_id: req.body.product_id,
-                receipt_id: req.body.receipt_id,
-                amount: req.body.amount
-            })
-        });*/
         const result = await response.json();
         return res.status(response.status).json(result);
     } catch (error) {
@@ -779,16 +756,6 @@ app.delete("/user/cart/"/**/, async (req, res) => {
     console.log("USER SESSION: ", req.session.userId );
     try {
 
-        /*
-        const response = await fetch(`${PAYMENT_SERVICE_URL}/shipment`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                user_id: req.session.userId,
-                receipt_id: req.body.receipt_id,
-            })
-        });*/
-        
         const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -811,17 +778,9 @@ app.delete("/user/cart/"/**/, async (req, res) => {
 
  app.get("/shipment/"/**/, async (req, res) => {
 
-       //const id = Number.parseInt(req.params.id, 10);
-       /*
-        const response = await fetch(`${PAYMENT_SERVICE_URL}/shipment/`+req.session.userId,{
-     
-        });*/
+
         console.log("SESSION ID: ",req.session.userId );
-       const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment`+req.session.userId);
-
-
-
-
+       const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment/`+req.session.userId);
 
         const result = await response.json();
         console.log("SHIPMENT GET RESULT: ",result );
@@ -854,16 +813,21 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
 
 
   app.delete("/shipment/cancel/:shipment_id"/**/, async(req, res)=>{
-    console.log("CALLING DELETE");
+    console.log("CALLING SHIPMENT CANCEL");
    
     const shipment_id = Number(req.params.shipment_id);
     if (!Number.isSafeInteger(shipment_id) || shipment_id <= 0) {
         return res.status(400).json({ error: "Invalid shipment ID" });
     }
+    console.log("ShipmentId:", shipment_id);
+    console.log("req.session.userId:",req.session.userId );
 
     try {
 
-       const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment/cancel/${encodeURIComponent(shipment_id)}`+req.session.userId,
+       const urlstring = `${PAYMENT_SERVICE_URL}/shipment/cancel/${encodeURIComponent(shipment_id)}`;
+       console.log("urlstring: ",urlstring);
+       const response = await fetchService(req,
+         `${PAYMENT_SERVICE_URL}/shipment/cancel/${encodeURIComponent(shipment_id)}/`/*+req.session.userId*/,
         {
               method: "DELETE",
               headers: { "Content-Type": "application/json" },
@@ -872,14 +836,6 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
         });
 
 
-        /*
-        const response = await fetch(
-            `${PAYMENT_SERVICE_URL}/shipment/cancel/${encodeURIComponent(shipment_id)}`,
-            { method: "DELETE",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({user_id: req.session.userId})
-             }
-        );*/
         const result = await response.json();
         console.log("SHIPMENT DELETE RESULT: ",result );
         return res.status(response.status).json(result);
@@ -889,25 +845,14 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
     }
   })
 
-
   app.delete("/shipment"/**/, async(req, res)=>{
     console.log( "DELETING EXPIRED");
    
-    /*
-    const response = await fetch(
-            `${PAYMENT_SERVICE_URL}/shipment`,
-            { method: "DELETE" }
-        );*/
 
        const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment`,
         {
               method: "DELETE",
-             // headers: { "Content-Type": "application/json" },
-             // body: JSON.stringify({user_id: req.session.userId})
-        // body: JSON.stringify({ user_id: req.session.userId }),
         });
-
-
 
        const result = await response.json();
         console.log("SHIPMENT DELETE RESULT: ",result );
@@ -988,7 +933,7 @@ app.delete("/notification/:notification_id"/**/, async (req, res) => {
     }
 
     try {
-        const response = fetchService(req,
+        const response =await fetchService(req,
             `${NOTIFICATION_SERVICE_URL}/notification/${notificationId}`,
 
          { method: "DELETE",
@@ -1019,7 +964,7 @@ app.get("/notification_preferences"/**/, async (req, res) => {
     }
 
  try {
-        const response = fetchService(req,
+        const response =await fetchService(req,
             `${NOTIFICATION_SERVICE_URL}/notification_preferences/${req.session.userId}`,
         );
        console.log("GET PREFERENCE RESPONSE: ", response);
@@ -1039,7 +984,7 @@ app.put("/notification_preferences/toggle"/**/, async (req, res) => {
     console.log ("TYPE: ",req.body.type);
     if (!userId) return;
 
-     const response = fetchService(req,
+     const response =await fetchService(req,
                `${NOTIFICATION_SERVICE_URL}/notification_preference/toggle/${encodeURIComponent(userId)}`,
        {
             method: "PUT",

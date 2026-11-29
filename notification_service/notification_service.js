@@ -360,6 +360,8 @@ app.delete("/notification/:notification_id", async (context) => {
  *         description: Unable to update notification preferences
  */
 app.put("/notification_preference/toggle/:user_id", async (context) => {
+
+  console.log("TOGGLING NOTIFICATION PREFERENCES!");
   const userId = parseInt(context.req.param("user_id"));
   if (userId === null) {
     return context.json({ error: "A valid user_id is required" }, 400);
@@ -367,13 +369,13 @@ app.put("/notification_preference/toggle/:user_id", async (context) => {
 
 
   //await context.req.json();
-  const body =context.req.json();
+  const body =await context.req.json();
   
   //await readJsonBody(context);
 
 
-
   const type = typeof body?.type === "string" ? body.type.trim() : "";
+
   if (!type) {
     return context.json({ error: "A notification type is required" }, 400);
   }

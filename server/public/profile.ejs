@@ -243,6 +243,7 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
    const status = document.getElementById("update_status");
 
    console.log("CHECKOUT BUTTON CLICKED");
+   status.textContent = "Processing checkout...";
 
 
   try {
@@ -323,8 +324,10 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
     body: JSON.stringify({receipt_id:  receiptId}),
   });
 
-
-   //const result2 = await response2.json();
+  const shipmentResult = await response2.json();
+  if (!response2.ok) {
+    throw new Error(shipmentResult.error || "Unable to create shipment.");
+  }
 
   status.textContent = "Checkout successful!";
   await getCartItems();
