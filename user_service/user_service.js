@@ -32,9 +32,6 @@ if (process.env.NODE_ENV === "test") {
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-
-
-
 /*
 const STORE_SERVICE_URL =
   process.env.STORE_SERVICE_URL || "http://localhost:3001";
@@ -42,9 +39,6 @@ const PAYMENT_SERVICE_URL =
   process.env.PAYMENT_SERVICE_URL || "http://localhost:3003";*/
 const NOTIFICATION_SERVICE_URL =
   process.env.NOTIFICATION_SERVICE_URL || "http://localhost:3004";
-
-
-
 
 const dbConfig = {
   host: `${process.env.DB_HOST}`,
@@ -56,6 +50,51 @@ const dbConfig = {
 app.use(express.json());
 app.use(cors());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
+
+///////////////////////////////////////////////////
+function authenticateToken(req, res, next) {
+  res.header("Cache-Control", "no-store");
+
+  const authorization = req.headers.authorization || "";
+  const bearerMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+
+  console.log("BEARER MATCH: ", bearerMatch);
+  if (!bearerMatch) {
+    const message = authorization ? "Invalid or expired token" : "Token missing";
+    return res.status(401).send({ message });
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(bearerMatch[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+  } catch (error) {
+    return res.status(401).send({ message: "Invalid or expired token" });
+  }
+
+  if (!decoded || typeof decoded !== "object" || !decoded.sub) {
+    return res.status(401).send({ message: "Invalid or expired token" });
+  }
+
+  req.user = decoded;
+  return next();
+}
+///////////////////////////////////////////////////
+
+function fetchOtherService(req, url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const authorization = req.headers.authorization;
+  if (authorization) {
+    headers.Authorization = authorization;
+  }
+
+  return fetch(url, { ...options, headers });
+}
+
+
+
 
 ////////////////////////////////////////
 ///////////////////////////////////////
@@ -94,7 +133,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
  *         description: Failed to create cart
  */
 
-app.post("/cart", async (req, res) => {
+app.post("/cart",authenticateToken, async (req, res) => {
 
   console.log("cart creation in process");
   const { user_id, product_id, product_name, amount } = req.body;
@@ -118,7 +157,7 @@ app.post("/cart", async (req, res) => {
     ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
     ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
     ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+    await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -169,7 +208,7 @@ app.post("/cart", async (req, res) => {
  */
 
 
-app.get("/cart/:user_id", async (req, res) => {
+app.get("/cart/:user_id",authenticateToken, async (req, res) => {
 
 
   console.log("GETTIGN CART ITEMS!");
@@ -230,7 +269,7 @@ app.get("/cart/:user_id", async (req, res) => {
  *       '500':
  *         description: Unable to get user status
  */
-app.get("/status/:user_id", async (req, res) => {
+app.get("/status/:user_id",authenticateToken, async (req, res) => {
   const id = Number(req.params.user_id);
   if (!Number.isSafeInteger(id) || id <= 0) {
     return res.status(401).json({ error: "A valid user_id is required" });
@@ -277,7 +316,7 @@ app.get("/status/:user_id", async (req, res) => {
  *       '500':
  *         description: Unable to clear cart
  */
-app.delete("/cart/all/:user_id", async (req, res) => {
+app.delete("/cart/all/:user_id",authenticateToken, async (req, res) => {
 
   console.log("DELETEING EVERYTHING FROM CART!");
   const user_id = Number.parseInt(req.params.user_id, 10);
@@ -299,7 +338,7 @@ app.delete("/cart/all/:user_id", async (req, res) => {
   ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
   ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
   ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
-  await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+  await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -347,7 +386,7 @@ app.delete("/cart/all/:user_id", async (req, res) => {
  *       '500':
  *         description: Unable to delete cart item
  */
-app.delete("/cart/single/:cart_item_id", async (req, res) => {
+app.delete("/cart/single/:cart_item_id",authenticateToken, async (req, res) => {
   const cartItemId = Number.parseInt(req.params.cart_item_id, 10);
   if (!Number.isSafeInteger(cartItemId) || cartItemId <= 0) {
     return res.status(400).json({ error: "A valid cart_item_id is required" });
@@ -395,7 +434,7 @@ app.delete("/cart/single/:cart_item_id", async (req, res) => {
  *       '500':
  *         description: Unable to delete cart items
  */
-app.delete("/cart/:user_id", async (req, res) => {
+app.delete("/cart/:user_id",authenticateToken, async (req, res) => {
   const userId = Number.parseInt(req.params.user_id, 10);
   if (!Number.isSafeInteger(userId) || userId <= 0) {
     return res.status(400).json({ error: "A valid user_id is required" });
@@ -410,7 +449,7 @@ app.delete("/cart/:user_id", async (req, res) => {
     );
 
     if (result.affectedRows > 0) {
-      await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+      await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -463,7 +502,7 @@ app.delete("/cart/:user_id", async (req, res) => {
  *       '500':
  *         description: Unable to update cart
  */
-app.put("/cart", async (req, res) => {
+app.put("/cart",authenticateToken, async (req, res) => {
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     return res.status(400).json({ error: "A JSON request body is required" });
   }
@@ -510,7 +549,7 @@ app.put("/cart", async (req, res) => {
       [newAmount, productId, userId],
     );
 
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+    await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -560,7 +599,7 @@ app.put("/cart", async (req, res) => {
  *       '500':
  *         description: Unable to get user
  */
-app.get("/:id", async (req, res) => {
+app.get("/:id",authenticateToken, async (req, res) => {
   const id = Number.parseInt(req.params.id, 10);
   if (!Number.isSafeInteger(id) || id <= 0) {
     return res.status(400).json({ error: "A valid user ID is required" });
@@ -652,7 +691,7 @@ const secret = process.env.JWT_SECRET;
 console.log("SSSSECRET: ",secret );
 
 const token = jwt.sign(payload, secret, {
-  expiresIn: '40s'
+  expiresIn: '3m'
 });
 
 ////////////
@@ -703,7 +742,7 @@ const token = jwt.sign(payload, secret, {
  *       '500':
  *         description: Unable to create user
  */
-app.post("/create", async (req, res) => {
+app.post("/create",authenticateToken, async (req, res) => {
   console.log("CREATING USER!");
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     return res.status(400).json({ error: "A JSON request body is required" });
@@ -748,7 +787,7 @@ app.post("/create", async (req, res) => {
       [userId, username.trim(), password, email.trim()],
     );
    console.log("B");
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+    await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -759,7 +798,7 @@ app.post("/create", async (req, res) => {
       }),
     });
     console.log("C");
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification_preferences/${userId}`, {
+    await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification_preferences/${userId}`, {
       method: "POST",
     });
 
@@ -813,7 +852,7 @@ app.post("/create", async (req, res) => {
  *       '500':
  *         description: Unable to update user
  */
-app.put("/:id", async (req, res) => {
+app.put("/:id",authenticateToken, async (req, res) => {
   const id = Number.parseInt(req.params.id, 10);
   if (!Number.isSafeInteger(id) || id <= 0) {
     return res.status(400).json({ error: "A valid user ID is required" });
@@ -849,7 +888,7 @@ app.put("/:id", async (req, res) => {
       [username.trim(), password, email.trim(), id],
     );
 
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+    await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

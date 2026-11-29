@@ -44,7 +44,7 @@ const AUTH_COOKIE_OPTIONS = {
   maxAge: 3 * 60 * 1000,
 };
 
-//add the token to the request header when fetching store endpoints
+//add the token to the request header when fetching endpoints ro
 function fetchService(req, url, options = {}) {
   const headers = { ...(options.headers || {}) };
   const token = req.cookies && req.cookies[AUTH_COOKIE_NAME];
@@ -54,6 +54,46 @@ function fetchService(req, url, options = {}) {
 
   return fetch(url, { ...options, headers });
 }
+
+
+/*
+function authenticatePageToken(req, res, next) {
+  res.set("Cache-Control", "no-store");
+
+  const token = req.cookies && req.cookies[AUTH_COOKIE_NAME];
+  if (!token) {
+    return res.status(401).json({ message: "Invalid or expired token" });
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+  } catch (error) {
+    res.clearCookie(AUTH_COOKIE_NAME, {
+      httpOnly: true,
+      secure: AUTH_COOKIE_OPTIONS.secure,
+      sameSite: AUTH_COOKIE_OPTIONS.sameSite,
+      path: AUTH_COOKIE_OPTIONS.path,
+    });
+    return res.status(401).json({ message: "Invalid or expired token" });
+  }
+
+  if (!decoded || typeof decoded !== "object" || !decoded.sub) {
+    res.clearCookie(AUTH_COOKIE_NAME, {
+      httpOnly: true,
+      secure: AUTH_COOKIE_OPTIONS.secure,
+      sameSite: AUTH_COOKIE_OPTIONS.sameSite,
+      path: AUTH_COOKIE_OPTIONS.path,
+    });
+    return res.status(401).json({ message: "Invalid or expired token" });
+  }
+
+  req.user = decoded;
+  return next();
+}*/
+
 
 
 app.use(express.static(path.join(__dirname, "public")));

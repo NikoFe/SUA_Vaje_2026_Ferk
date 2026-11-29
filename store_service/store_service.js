@@ -40,6 +40,30 @@ if (process.env.NODE_ENV === "test") {
 
 app.decorateRequest("user", null);
 
+
+/*
+function fetchOtherService(request, url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const authorization = request.headers.authorization;
+  if (authorization) {
+    headers.Authorization = authorization;
+  }
+
+  return fetch(url, { ...options, headers });
+}
+*/
+
+function fetchOtherService(request, url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const authorization = request.headers.authorization;
+  if (authorization) {
+    headers.Authorization = authorization;
+  }
+
+  return fetch(url, { ...options, headers });
+}
+
+
 //preHandler function in Fastify, because fastify uses preHandlers and not the same middleware as express
 async function authenticateToken(request, reply) {
   reply.header("Cache-Control", "no-store");
@@ -90,9 +114,6 @@ const PAYMENT_SERVICE_URL =
 const NOTIFICATION_SERVICE_URL =
   process.env.NOTIFICATION_SERVICE_URL || "http://localhost:3004";
 
-
-
-
 /*
 function parseInt(value) {
   if (
@@ -123,7 +144,7 @@ async function requireAdmin(userId, reply) {
   }
 
   try {
-    const response = await fetch(
+    const response = await fetchOtherService(
       `${USER_SERVICE_URL}/status/${encodeURIComponent(parsedUserId)}`,
     );
     const result = await response.json();
@@ -761,7 +782,7 @@ app.post("/comments", { preHandler: authenticateToken }, async (request, reply) 
       [id, productId, parsedUserId, comment, username, created_at],
     );
 
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+    await fetchOtherService(request, `${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -854,7 +875,7 @@ app.put("/comments/:id", { preHandler: authenticateToken }, async (request, repl
       [comment, commentId],
     );
 
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+    await fetchOtherService(request, `${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -933,7 +954,7 @@ app.delete("/comments/:id", { preHandler: authenticateToken }, async (request, r
       return reply.code(404).send({ error: "Comment not found" });
     }
 
-    await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+    await fetchOtherService(request, `${NOTIFICATION_SERVICE_URL}/notification`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -22,3 +22,5 @@ product update needs to check admin privalages!
 Vprašaj profesorja za admin
 
 new cart item notification toggle not working
+
+replace general authenticate middleware in notification to being called manually

@@ -5,6 +5,7 @@ const mysql = require("mysql2/promise");
 const { randomInt } = require("node:crypto");
 const swaggerJsdoc = require("swagger-jsdoc");
 const { swaggerUI } = require("@hono/swagger-ui");
+const jwt = require("jsonwebtoken");
 
 const app = new Hono();
 const PORT = 3004;
@@ -36,7 +37,53 @@ const dbConfig = {
   decimalNumbers: true,
 };
 
+async function authenticateToken(context, next) {
+  console.log("AUTHENTICATING");
+  context.header("Cache-Control", "no-store");
+
+  const authorization = context.req.header("Authorization") || "";
+  const bearerMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+  if (!bearerMatch) {
+    console.log("bearerMatch: ", bearerMatch);
+      console.log("INVALIDD BEARER");
+    const message = authorization ? "Invalid or expired token" : "Token missing";
+    return context.json({ message }, 401);
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(bearerMatch[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+  } catch (error) {
+    console.error("Invalid or expired token");
+    return context.json({ message: "Invalid or expired token" }, 401);
+  }
+
+  if (!decoded || typeof decoded !== "object" || !decoded.sub) {
+
+    return context.json({ message: "Invalid or expired token" }, 401);
+  }
+
+  context.set("user", decoded);
+  await next();
+}
+
 app.use("*", cors());
+
+//middleware for checking token
+app.use("*", async (context, next) => {
+  const path = context.req.path;
+  if (
+    path === "/openapi.json" ||
+    path === "/api-docs" ||
+    path.startsWith("/api-docs/")
+  ) {
+    return next();
+  }
+
+  return authenticateToken(context, next);
+});
 app.get("/openapi.json", (context) => context.json(swaggerDocs));
 app.get("/api-docs", swaggerUI({ url: "/openapi.json" }));
 app.notFound((context) => context.json({ error: "Route not found" }, 404));
@@ -535,6 +582,8 @@ app.post("/notification_preferences/:user_id", async (context) => {
  *         description: Unable to get preferences
  */
 app.get("/notification_preferences/:user_id", async (context) => {
+
+  console.log("GETTING NOTIFICATION PREFERENCES!");
   const userId = parseInt(context.req.param("user_id"));
   if (userId === null) {
     return context.json({ error: "A valid user_id is required" }, 400);

@@ -87,8 +87,21 @@ function authenticateToken(req, res, next) {
   req.user = decoded;
   return next();
 }
+/*
+//add the token to the request header when fetching endpoints from other services
 
-function fetchStoreService(req, url, options = {}) {
+function fetchService(req, url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const token = req.cookies && req.cookies[AUTH_COOKIE_NAME];
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  return fetch(url, { ...options, headers });
+}
+*/
+
+function fetchOtherService(req, url, options = {}) {
   const headers = { ...(options.headers || {}) };
   const authorization = req.headers.authorization;
   if (authorization) {
@@ -150,7 +163,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
   }
 
   try {
-  const response = await fetch(
+  const response = await fetchOtherService(req,
     `${USER_SERVICE_URL}/cart/${encodeURIComponent(userId)}`,
   );
   //const result = await response.json();
@@ -182,7 +195,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
       return res.status(502).json({ error: "Cart service returned invalid items" });
     }
 
-    const individualResponse = await fetchStoreService(req,
+    const individualResponse = await fetchOtherService(req,
       `${STORE_SERVICE_URL}/${encodeURIComponent(productId)}`,
     );
     if (individualResponse.status === 404) {
@@ -222,7 +235,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
   for (const item of cartItems) {
     const productId = parseId(item.product_id);
     const amount = parseId(item.amount);
-    const individualResponse = await fetchStoreService(req,
+    const individualResponse = await fetchOtherService(req,
       `${STORE_SERVICE_URL}/${encodeURIComponent(productId)}`,
     );
     if (!individualResponse.ok) {
@@ -235,7 +248,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
       return res.status(502).json({ error: "Store service returned invalid data" });
     }
 
-    const updatedStock = await fetchStoreService(req,
+    const updatedStock = await fetchOtherService(req,
       `${STORE_SERVICE_URL}/stock/${encodeURIComponent(productId)}`,
       {
         method: "PUT",
@@ -251,7 +264,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
     }
   }
 
-  const deleteResponse = await fetch(
+  const deleteResponse = await fetchOtherService(req,
     `${USER_SERVICE_URL}/cart/${encodeURIComponent(userId)}`,
     { method: "DELETE" },
   );
@@ -273,7 +286,7 @@ app.post("/receipt/:user_id", authenticateToken, async (req, res) => {
 ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
 ////OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO/
       try {
-        const notificationResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+        const notificationResponse = await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -441,7 +454,7 @@ app.post("/shipment",authenticateToken,  async (req, res) => {
     );
 
     try {
-      const notificationResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+      const notificationResponse = await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -536,7 +549,7 @@ app.delete("/shipment/cancel/:shipment_id",authenticateToken, async (req, res) =
     console.log("E");
     if (userId) {
       try {
-        const notificationResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+        const notificationResponse = await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -647,7 +660,7 @@ app.put("/shipment/:shipment_id",authenticateToken,  async (req, res) => {
 
     if (userId) {
       try {
-        const notificationResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+        const notificationResponse = await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -832,7 +845,7 @@ app.put("/shipment/restart/:shipment_id",authenticateToken,  async (req, res) =>
 
     if (userId) {
       try {
-        const notificationResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+        const notificationResponse = await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -901,7 +914,7 @@ app.delete("/shipment", authenticateToken,  async (req, res) => {
     const userId = parseId(req.body && req.body.user_id);
     if (userId && result.affectedRows > 0) {
       try {
-        const notificationResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/notification`, {
+        const notificationResponse = await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
