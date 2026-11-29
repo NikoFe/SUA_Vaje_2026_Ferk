@@ -2,6 +2,7 @@
 <html>
   <head>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
 
     <title>SUA Project</title>
   </head>
@@ -63,15 +64,34 @@
     <div id="products-list" class></div>
 
 
-
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script src="/image_path.js"></script>
     <script>
 
 
+    let notificationCounter=0;
+    async function invalidTokenToastify(){
+      notificationCounter=notificationCounter+1;
+      if(notificationCounter<2){
+      Toastify({
+        text: "INVALID OR OUTDATED TOKEN!",
+        duration: 3000,
+        gravity: "bottom",
+        position: "right",
+        style: {
+          background: "linear-gradient(to right, #900202, #ca2c00)",
+        },
+        offset: {
+          x: 100,
+          y: 100,
+        },
+      }).showToast();
+      }
+    }
+
+
     async function updateProduct(event) {
 
- 
-    
       const current_id = document.getElementById("id_header").innerHTML;
 
       event.preventDefault();
@@ -98,6 +118,12 @@
           })
         });
 
+     if (response.status == 401) {
+     invalidTokenToastify();
+      return;
+    }
+
+
         if (!response.ok) {
           alert("ERROR UPDATING!, YOU ALSO HAVE TO BE AN ADMIN!");
           const result = await response.json().catch(() => ({}));
@@ -110,6 +136,8 @@
         status.textContent = error.message;
       }
     }
+
+   notificationCounter=0;
 
 
     </script>

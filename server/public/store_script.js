@@ -1,4 +1,25 @@
 
+   
+    let notificationCounter=0;
+    async function invalidTokenToastify(){
+      notificationCounter=notificationCounter+1;
+      if(notificationCounter<2){
+      Toastify({
+        text: "INVALID OR OUTDATED TOKEN!",
+        duration: 3000,
+        gravity: "bottom",
+        position: "right",
+        style: {
+          background: "linear-gradient(to right, #900202, #ca2c00)",
+        },
+        offset: {
+          x: 100,
+          y: 100,
+        },
+      }).showToast();
+      }
+    }
+
    async function call(){
    try {
     console.log("ATTEMPT!!!!");
@@ -7,6 +28,12 @@
    
     console.log("RRRR Response:", response);
     
+    if (response.status == 401) {
+     invalidTokenToastify();
+      return;
+    }
+
+
     if (!response.ok) {
      // print ("RESPONSE" ,response)
      console.log("RESPONSE" ,response)
@@ -111,8 +138,13 @@ async function getNotifications(){
      const notifiactionDiv = document.getElementById("notifications");
      notifiactionDiv.innerHTML ="" ;
 
-
       const response = await fetch("http://localhost:3010/notification");
+
+      if (response.status == 401) {
+          invalidTokenToastify();
+            return;
+          }
+
       const result = await response.json();
       console.log("NOTIFICATION RESULT: ",result );
 
@@ -135,7 +167,7 @@ async function getNotifications(){
       markReadButton.textContent ="MARK AS READ";
 
        markReadButton.addEventListener("click", async ()=>{
-        await fetch(`http://localhost:3010/notification/${notification.id}`, {
+       const response=  await fetch(`http://localhost:3010/notification/${notification.id}`, {
         method: "DELETE",
           /* headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -143,6 +175,14 @@ async function getNotifications(){
         })*/
        });
 
+     if (response.status == 401) {
+     invalidTokenToastify();
+      return;
+    }
+   if (!response.ok){
+    console.log("ERROR SOMETHING WENT WRONG!");
+    return;
+   }
       await getNotifications();
 
       });
@@ -154,6 +194,8 @@ async function getNotifications(){
       notifiactionDiv.appendChild(list);
 
   }
+
+   notificationCounter=0;
 
    call();
    getNotifications()

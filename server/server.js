@@ -6,13 +6,9 @@ const path = require("path");
 const session = require ("express-session");
 const jwt = require('jsonwebtoken');
 const  cookieParser =require('cookie-parser');
+
+
 app.use(cookieParser());
-
-const STORE_PORT = 3001;
-const PROFILE_PORT = 3002;
-const PAYMENT_PORT = 3003;
-const NOTIFICATION_PORT = 3004;
-
 app.use(express.json());
 app.use(cors())
 
@@ -158,9 +154,9 @@ app.get("/payment", (req, res) => {
 });
 
 app.get("/profile", (req, res) => {
-  if (!req.session.userId) {
+ /* if (!req.session.userId) {
     return res.status(401).json({ message: "Invalid or expired token" });
-  }
+  }*/
   return res.render("profile", { user_id: req.session.userId });
 });
 
@@ -177,7 +173,7 @@ app.post("/validate", async (req, res) => {
     if (!response.ok) {
       return res.status(502).send("Authentication service unavailable");
     }
-
+  //*** 
     const token = await response.json();
     if (typeof token !== "string" || token.length === 0) {
       return res.status(401).json({ message: "Invalid username or password" });
@@ -286,8 +282,10 @@ app.get("/single_product/:id/information"/**/, async (req, res) => {
 
 
 app.delete("/single_product/:id"/**/, async (req, res) => {
+
+      //*** 
   if (!req.session.userId) {
-    return res.status(401).json({ error: "Please sign in first" });
+    return res.status(401).json({ error: "Invalid token, Please sign in first" });
   }
 
   const productId = Number(req.params.id);
@@ -398,8 +396,10 @@ app.get("/comments/:id"/**/, async (req, res) => {
 
 app.post('/comments'/**/, async(req, res) => {
     const { userId, username } = req.session;
+
+      //*** 
     if (!userId || !username) {
-        return res.status(401).json({ error: 'Please log in to create a comment' });
+        return res.status(401).json({ error: 'Please log in to create a comment, Invalid token' });
     }
 
     try {
@@ -476,6 +476,7 @@ app.delete("/comments/:id"/**/, async (req, res) => {
 //////////////////////////////////////////////////////
 
 app.get("/user/cart"/**/, async (req, res) => {
+    //*** 
     const { userId } = req.session;
     if (!userId) {
         return res.status(401).json({ error: "Please log in to view your cart" });
@@ -534,6 +535,7 @@ app.get("/user/:id"/**/, async(req,res) => {  //*** */
 
 
 app.put("/user/cart"/**/, async (req, res) => {
+    //*** 
     const { userId } = req.session;
     if (!userId) {
         return res.status(401).json({ error: "Please log in to update your cart" });
@@ -598,6 +600,7 @@ app.put("/user/:id"/**/, async(req,res) => {
 
 
 app.post("/user/cart"/**/, async (req, res) => {
+    //*** 
     const { userId } = req.session;
     if (!userId) {
         return res.status(401).json({ error: "Please log in to add items to your cart" });
@@ -663,9 +666,12 @@ app.delete("/user/cart/single/:id"/**/, async (req, res) => {
 
 
 app.delete("/user/cart/:id"/**/, async (req, res) => {
+
     console.log("CLEARING THE CART!");
     const { userId } = req.session;
     const id = Number.parseInt(req.params.id, 10);
+
+    //*** 
     if (!userId) {
         return res.status(401).json({ error: "Please log in to delete cart items" });
     }
@@ -702,6 +708,7 @@ app.delete("/user/cart/:id"/**/, async (req, res) => {
 
 
 app.delete("/user/cart/"/**/, async (req, res) => {
+    //*** 
     const { userId } = req.session;
     if (!userId) {
         return res.status(401).json({ error: "Please log in to delete your cart" });
@@ -736,9 +743,7 @@ app.delete("/user/cart/"/**/, async (req, res) => {
  PAYMENT:
 
  app.post("/receipt"/**/, async (req, res) => {
-
-     //console.log("PAYMENT RECEIPT: amount:", req.body.amount, "USER ID: ", req.session.userId);
-
+    //*** 
      if (!req.session.userId) {
          return res.status(401).json({ error: "Please log in to check out" });
      }
@@ -922,6 +927,7 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
 
 // add user_id later
   app.get("/receipts/"/**/, async (req, res)=>{
+    //*** 
     if (!req.session.userId) {
         return res.status(401).json({ error: "Please log in to view receipts" });
     }
@@ -942,8 +948,7 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
 
 
 app.get("/notification"/**/, async (req, res) => {
-  
-
+    //*** 
     if (!req.session.userId) {
         res.status(401).json({ error: "Please log in to manage notifications" });
         return null;
@@ -997,7 +1002,7 @@ app.delete("/notification/:notification_id"/**/, async (req, res) => {
 app.get("/notification_preferences"/**/, async (req, res) => {
 
    console.log("GETTING NOTIFACTION PREFERENCES SERVER!");
-
+    //*** 
     if (!req.session.userId) {
         res.status(401).json({ error: "Please log in to manage notifications" });
         return null;

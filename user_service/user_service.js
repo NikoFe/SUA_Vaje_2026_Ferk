@@ -691,7 +691,7 @@ const secret = process.env.JWT_SECRET;
 console.log("SSSSECRET: ",secret );
 
 const token = jwt.sign(payload, secret, {
-  expiresIn: '3m'
+  expiresIn: '40s'
 });
 
 ////////////

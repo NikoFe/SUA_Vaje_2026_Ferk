@@ -2,6 +2,7 @@
 <html>
   <head>
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
 
     <title>SUA Project</title>
   </head>
@@ -74,9 +75,31 @@
   <!-- <button id="checkoutButton" href="http://localhost:3010/payment"> CHECKOUT</button>-->
 <button id="checkoutButton"> CHECKOUT</button>
 
-
+   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
    <script src="/image_path.js"></script>
    <script >
+
+   let notificationCounter=0;
+    async function invalidTokenToastify(){
+      notificationCounter=notificationCounter+1;
+      if(notificationCounter<2){
+      Toastify({
+        text: "INVALID OR OUTDATED TOKEN!",
+        duration: 3000,
+        gravity: "bottom",
+        position: "right",
+        style: {
+          background: "linear-gradient(to right, #900202, #ca2c00)",
+        },
+        offset: {
+          x: 100,
+          y: 100,
+        },
+      }).showToast();
+      }
+    }
+
+
      const notificationTimers = new Map();
 
      async function getUser() {
@@ -87,6 +110,12 @@
 
        try {
          const response = await fetch(`/user/${userId}`);
+
+        if (response.status == 401) {
+          invalidTokenToastify();
+          return;
+        }
+
          const user = await response.json();
          if (!response.ok) {
            throw new Error(user.error || `Request failed: ${response.status}`);
@@ -126,6 +155,12 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
           password
         })
       });
+      
+        if (response.status == 401) {
+          invalidTokenToastify();
+          return;
+        }
+
 
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Update failed");
@@ -141,6 +176,11 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
     const status = document.getElementById("update_status");
     try {
       const response = await fetch("/user/cart", { method: "DELETE" });
+
+         if (response.status == 401) {
+          invalidTokenToastify();
+          return;
+        }
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.error || "Failed to delete cart");
@@ -160,6 +200,12 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
 
     try {
       const response = await fetch("/user/cart");
+
+        if (response.status == 401) {
+          invalidTokenToastify();
+          return;
+        }
+
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.error || `Request failed: ${response.status}`);
@@ -185,6 +231,13 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
             const response = await fetch(`/user/cart/single/${encodeURIComponent(item.id)}`, {
               method: "DELETE",
             });
+
+        if (response.status == 401) {
+          invalidTokenToastify();
+          return;
+        }
+
+
             const result = await response.json();
             if (!response.ok) {
               throw new Error(result.error || "Failed to remove item");
@@ -212,6 +265,13 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
 
   async function calculateCartTotal(cartItems) {
     const response = await fetch("/store/products");
+
+    if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
+
+
     const products = await response.json();
     if (!response.ok) {
       throw new Error(products.error || "Failed to load product prices");
@@ -247,22 +307,6 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
 
 
   try {
-  //   const totalText = document.getElementById("cart_total").textContent;
-  //   const amount = Number(totalText.replace(/^Total:\s*/, ""));
-  //   if (!Number.isFinite(amount) || amount <= 0) {
-  //     throw new Error("Your cart is empty or its total is invalid.");
- //   }
-
-     /*
-  const cartResponse = await fetch("/user/cart");
-  const cartItems = await cartResponse.json();
-  if (!cartResponse.ok) {
-    throw new Error(cartItems.error || "Unable to load cart items for checkout.");
-  }
-  if (!Array.isArray(cartItems) || cartItems.length === 0) {
-    throw new Error("Your cart is empty.");
-  }*/
-
 
   //create receipt
   const response = await fetch("/receipt", {
@@ -271,7 +315,11 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
    // body: JSON.stringify({ amount }),
   });
 
-  console.log("RESPONSE: ",response)
+    if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
+
   const result = await response.json();
 
   //console.log("A1: ", result);
@@ -304,25 +352,27 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
         amount: item.amount,
       }),
     });
+   if (itemResponse.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
+
     const itemResult = await itemResponse.json();
     if (!itemResponse.ok) {
       throw new Error(itemResult.error || `Unable to save ${item.product_name} to the receipt.`);
     }
   }
 
-  /*
-  const deleteResponse = await fetch("/user/cart/", {
-    method: "DELETE"
-  });
- */
-  //const userId = parseId(req.body.user_id);
-  //const receiptId = parseId(req.body.receipt_id);
-
   const response2 = await fetch("/shipment", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({receipt_id:  receiptId}),
   });
+  
+   if (response2.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
 
   const shipmentResult = await response2.json();
   if (!response2.ok) {
@@ -337,37 +387,6 @@ document.getElementById("userUpdateButton").addEventListener("click", async () =
     }
   }
 
-/*
-async function getReceipts() {
-    const receiptsDiv = document.getElementById("receipts");
-    try {
-      const response = await fetch("/user/receipts");
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error || `Request failed: ${response.status}`);
-      }
-
-      receiptsDiv.replaceChildren();
-      if (result.length === 0) {
-        receiptsDiv.textContent = "No receipts found.";
-        return;
-      }
-
-      const list = document.createElement("ul");
-      result.forEach((receipt) => {
-        const listItem = document.createElement("li");
-        listItem.textContent = `Receipt ID: ${receipt.id}, Amount: ${receipt.amount}, Date: ${new Date(receipt.date).toLocaleString()}`;
-        list.appendChild(listItem);
-      });
-      receiptsDiv.appendChild(list);
-    } catch (error) {
-      console.error("Error loading receipts:", error);
-      receiptsDiv.textContent = error.message;
-    }
-  }
-
-  getReceipts();*/
-
   async function cancelShipment(shipment_id) {
 
       console.log("CALLING  CANCEL: ");
@@ -376,7 +395,10 @@ async function getReceipts() {
         method:"DELETE"
       }
       );
-
+   if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
       const result = await response.json();
       console.log("CANCEL RESULTS: ", result);
 
@@ -402,6 +424,10 @@ async function getReceipts() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values)
       });
+   if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.error || `Request failed: ${response.status}`);
@@ -422,6 +448,12 @@ async function restartShipment(shipment_id){
        // headers: { "Content-Type": "application/json" },
         //body: JSON.stringify({shipment_id: shipment_id })
       });
+
+   if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
+
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.error || `Request failed: ${response.status}`);
@@ -440,6 +472,11 @@ async function restartShipment(shipment_id){
        // headers: { "Content-Type": "application/json" },
         //body: JSON.stringify({shipment_id: shipment_id })
       });
+   if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
+
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.error || `Request failed: ${response.status}`);
@@ -457,6 +494,10 @@ async function getReceipts() {
 
 //try {
       const response = await fetch("/receipts");
+   if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
       const result = await response.json();
 
      console.log("RECEIPTs GET RESULT: ", result);
@@ -492,6 +533,11 @@ async function getShipments() {
 
 try {
       const response = await fetch(`/shipment`);
+
+     if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
       const result = await response.json();
 
      console.log("SHIPMENT GET RESULT: ", result);
@@ -600,6 +646,12 @@ async function deleteNotification(notificationId) {
 
   try {
     const response = await fetch(`/notification/${notificationId}`, { method: "DELETE" });
+
+     if (response.status == 401) {
+      invalidTokenToastify();
+      return;
+    }
+
     const result = await response.json();
     if (!response.ok) {
       throw new Error(result.error || `Request failed: ${response.status}`);
@@ -642,6 +694,13 @@ async function getNotificationPreferences() {
   try {
      const response = await fetch("/notification_preferences");
  //   const response = await fetch("localhost:3004/notification_preferences");
+
+        if (response.status == 401) {
+          invalidTokenToastify();
+          return;
+        }
+
+
     const result = await response.json();
 
     console.log("NOTIFICATION PREFERENCES: ",result);
@@ -678,6 +737,7 @@ ignoredTypes.forEach (async function(value, key) {
  toggleStatusButton.innerHTML = "TOGGLE";
  ignoredDiv.append(toggleStatusButton);
 toggleStatusButton.addEventListener("click", async ()=>{
+
 const response = await fetch("/notification_preferences/toggle", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -685,6 +745,12 @@ const response = await fetch("/notification_preferences/toggle", {
          type: key
         })
 });
+
+   if (response.status == 401) {
+     invalidTokenToastify();
+      return;
+    }
+
 
 notification_preferences_div.innerHTML="";
 
@@ -707,6 +773,13 @@ clearPreferencesButton.addEventListener("click", async ()=>{
 const response = await fetch("/notification_preferences/", {
         method: "DELETE",
         })
+
+   if (response.status == 401) {
+     invalidTokenToastify();
+      return;
+    }
+
+
 notification_preferences_div.innerHTML="";
 await getNotificationPreferences();
 });
@@ -721,6 +794,11 @@ toggleAllPreferencesButton.addEventListener("click", async ()=>{
 const response = await fetch("/notification_preferences/enable_all", {
         method: "PUT",
         })
+   if (response.status == 401) {
+     invalidTokenToastify();
+      return;
+    }
+
 
 notification_preferences_div.innerHTML="";
 await getNotificationPreferences();
@@ -732,73 +810,15 @@ notificationsPreferenceDiv.append(clearPreferencesButton);
 notificationsPreferenceDiv.append(toggleAllPreferencesButton);
 
 
-/*
-   for ( const type in ignoredTypes){
-   console.log("?????: ",type.key );
-   }
-*/
   } catch (error) {
     console.error("Error loading notification preferences:", error);
     status.textContent = error.message;
   }
 }
-/*
-document.getElementById("notification_preferences_form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const status = document.getElementById("notification_status");
-  try {
-    const response = await fetch("/notification_preferences", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        marked_needed_to_delete: document.getElementById("notification_auto_delete").checked ? 1 : 0,
-        ignored_types: document.getElementById("notification_ignored_types").value
-      })
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.error || `Request failed: ${response.status}`);
-    }
-    status.textContent = "Notification preferences saved.";
-    await getNotifications();
-  } catch (error) {
-    status.textContent = error.message;
-  }
-});*/
-/*
-document.getElementById("delete_notification_preferences").addEventListener("click", async () => {
-  const status = document.getElementById("notification_status");
-  try {
-    const response = await fetch("/notification_preferences", { method: "DELETE" });
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.error || `Request failed: ${response.status}`);
-    }
-    document.getElementById("notification_auto_delete").checked = false;
-    document.getElementById("notification_ignored_types").value = "";
-    status.textContent = "Notification preferences reset.";
-  } catch (error) {
-    status.textContent = error.message;
-  }
-});*/
-/*
-document.getElementById("delete_all_notifications").addEventListener("click", async () => {
-  const status = document.getElementById("notification_status");
-  try {
-    const response = await fetch("/notification", { method: "DELETE" });
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.error || `Request failed: ${response.status}`);
-    }
-    status.textContent = "Notifications cleared.";
-    await getNotifications();
-  } catch (error) {
-    status.textContent = error.message;
-  }
-});
-*/
+
 //////////////////////////////////////
   document.getElementById("checkoutButton").addEventListener("click", ()=>checkout());
+  notificationCounter=0;
   getCartItems();
   getUser();
 

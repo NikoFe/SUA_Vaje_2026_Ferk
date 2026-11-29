@@ -1,5 +1,29 @@
 //const { renderFile } = require("ejs");
 
+
+   
+    let notificationCounter=0;
+    async function invalidTokenToastify(){
+      notificationCounter=notificationCounter+1;
+      if(notificationCounter<2){
+      Toastify({
+        text: "INVALID OR OUTDATED TOKEN!",
+        duration: 3000,
+        gravity: "bottom",
+        position: "right",
+        style: {
+          background: "linear-gradient(to right, #900202, #ca2c00)",
+        },
+        offset: {
+          x: 100,
+          y: 100,
+        },
+      }).showToast();
+      }
+    }
+
+
+
 async function call() {
   try {
     let productId = document.getElementById("id_header").innerHTML;
@@ -10,6 +34,11 @@ async function call() {
     const response = await fetch(
       `http://localhost:3010/single_product/${productId}/information`,
     );
+
+    if (response.status == 401) {
+     invalidTokenToastify();
+      return;
+    }
 
     // Convert the response body into JavaScript objects
     const product = await response.json();
@@ -32,36 +61,32 @@ async function call() {
       product[0].image_path,
     );
 
-    /*
-    if (!response.ok) {
-     // print ("RESPONSE" ,response)
-     console.log("RESPONSE" ,response)
-      throw new Error('Failed to load products')
-
-      }*/
+ 
   } catch (error) {
     console.error("Error fetching products:", error);
-    alert("Failed to load products: " + error.message);
+    //alert("Failed to load products: " + error.message);
   }
 }
 
-
 async function deleteProduct(id) {
-
   const response = await fetch(`http://localhost:3010/single_product/${id}`, {
     method: "DELETE",
   });
   console.log("FROM SERVER DELETE RESPONSE: ", response);
 
-  console.log("RESPONSE STATUS: ", response.status)
-  if(response.status==403){
-    alert("YOU NEED TO BE AN ADMIN FOR THIS OPERATION!");
+  console.log("RESPONSE STATUS: ", response.status);
+
+  if (response.status == 401) {
+invalidTokenToastify();
+    return;
   }
 
- else if (response.status==202 || response.status==200 ) {
-  console.log("REDIRECTION!");
-  //window.location.href = "http://localhost:3010/store";
- }
+  if (response.status == 403) {
+    alert("YOU NEED TO BE AN ADMIN FOR THIS OPERATION!");
+  } else if (response.status == 202 || response.status == 200) {
+    console.log("REDIRECTION!");
+    //window.location.href = "http://localhost:3010/store";
+  }
 }
 
 async function updateProduct(id) {
@@ -100,7 +125,6 @@ function create(
   card_name.id = "card_name";
   card_name.textContent = name;
 
-
   const description_label = document.createElement("b");
   description_label.textContent = "Description: ";
 
@@ -125,13 +149,11 @@ function create(
   const kilojoules_label = document.createElement("b");
   kilojoules_label.textContent = "Kilojoules: ";
 
-
   const card_kilojoules = document.createElement("p");
   card_kilojoules.textContent = kilojoules;
 
   const vitamins_label = document.createElement("b");
   vitamins_label.textContent = "Vitamins: ";
-
 
   const card_vitamis = document.createElement("p");
   card_vitamis.textContent = vitamins;
@@ -153,7 +175,6 @@ function create(
   card_card_id.id = "card_id";
   card_card_id.textContent = id;
 
-
   /*
   const card_image =  document.createElement('img');
    card_image.textContent = image_path;
@@ -161,7 +182,6 @@ function create(
 */
   const kilograms_label = document.createElement("b");
   kilograms_label.textContent = "Kilograms: ";
-
 
   const card_kilograms = document.createElement("p");
   card_kilograms.textContent = kilograms;
@@ -229,10 +249,8 @@ function create(
   productsList.appendChild(product);
 }
 
-
 async function deleteComment(commentId) {
   try {
-
     const response = await fetch(
       `http://localhost:3010/comments/${commentId}`,
       {
@@ -241,10 +259,15 @@ async function deleteComment(commentId) {
       },
     );
 
-    if (!response.ok) {
+   
+  if (response.status == 401) {
+invalidTokenToastify();
+    return;
+  }
+  
+    else if (!response.ok) {
       throw new Error(`Failed to delete comment (${response.status})`);
     }
-
   } catch (error) {
     console.error("Error deleting comment:", error);
     alert("Failed to delete comment: " + error.message);
@@ -253,8 +276,6 @@ async function deleteComment(commentId) {
 
   await getComments();
 }
-
-
 
 async function updateComment(commentId, commentContent) {
   const updateInput = prompt("Update your comment here:");
@@ -273,8 +294,14 @@ async function updateComment(commentId, commentContent) {
         body: JSON.stringify({ comment: updateInput }),
       },
     );
-    console.log("UPDATE RRRRRRESPONSE: ", response)
-    if (!response.ok) {
+    console.log("UPDATE RRRRRRESPONSE: ", response);
+
+  if (response.status == 401) {
+invalidTokenToastify();
+    return;
+  }
+   
+    else if (!response.ok) {
       throw new Error(`Failed to update comment (${response.status})`);
     }
 
@@ -296,7 +323,13 @@ async function getComments() {
       `http://localhost:3010/comments/${encodeURIComponent(productId)}`,
     );
 
-    if (!response.ok) {
+
+  if (response.status == 401) {
+invalidTokenToastify();
+    return;
+  }
+
+    else if (!response.ok) {
       throw new Error(`Failed to load comments (${response.status})`);
     }
 
@@ -371,9 +404,13 @@ async function createComment() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(commentData),
       });
-      console.log("COMMENT REPSONSE: ",response );
+      console.log("COMMENT REPSONSE: ", response);
 
-      if (!response.ok) {
+  if (response.status == 401) {
+invalidTokenToastify();
+    return;
+  }
+     else if (!response.ok) {
         throw new Error(`Failed to create comment (${response.status})`);
       }
 
@@ -383,30 +420,24 @@ async function createComment() {
       alert("Failed to create comment: " + error.message);
     }
   }
-
 }
 
-
-async function add(){
-
-  const amountt= document.getElementById("amount").innerHTML;
+async function add() {
+  const amountt = document.getElementById("amount").innerHTML;
 
   //WIP
-  if(amountt<100){
-  
-   document.getElementById("amount").innerHTML = parseInt(document.getElementById("amount").innerHTML) + 1;
+  if (amountt < 100) {
+    document.getElementById("amount").innerHTML =
+      parseInt(document.getElementById("amount").innerHTML) + 1;
+  }
 }
 
+async function decrease() {
+  const amountt = document.getElementById("amount").innerHTML;
 
-}
-
-async function decrease(){
-
-  const amountt= document.getElementById("amount").innerHTML;
-
-  if(amountt>1){
-  
-     document.getElementById("amount").innerHTML = parseInt(document.getElementById("amount").innerHTML) - 1;
+  if (amountt > 1) {
+    document.getElementById("amount").innerHTML =
+      parseInt(document.getElementById("amount").innerHTML) - 1;
   }
 }
 
@@ -422,16 +453,23 @@ async function addToCart() {
       body: JSON.stringify({ product_id, amount }),
     });
 
+  if (updateResponse.status == 401) {
+invalidTokenToastify();
+    return;
+  }
+
+
     const updateResult = await updateResponse.json();
 
     console.log("UPDATE RESULT: ", updateResult);
 
-    if (!updateResponse.ok) {
+
+
+     if (!updateResponse.ok) {
       throw new Error(updateResult.error || "Unable to check cart item");
     }
 
-
-  console.log("UPDATE RESULT COUNT: ", updateResult.count);
+    console.log("UPDATE RESULT COUNT: ", updateResult.count);
 
     if (!Number.isInteger(updateResult.count) || updateResult.count < 0) {
       throw new Error("Invalid cart lookup response");
@@ -447,30 +485,54 @@ async function addToCart() {
         body: JSON.stringify({ product_id, product_name, amount }),
       });
 
-
-      if (!createResponse.ok) {
+  if (createResponse.status == 401) {
+invalidTokenToastify();
+    return;
+  }
+     else if (!createResponse.ok) {
         const message = await createResponse.text();
         throw new Error(message || "Unable to add cart item");
       }
     }
-
-
   } catch (error) {
     console.error("Error adding item to cart:", error);
     alert(error.message);
   }
 }
- // console.log("FROM SERVER RESPONSE: ", response);
+// console.log("FROM SERVER RESPONSE: ", response);
+
+document.getElementById("cartAddBtn").addEventListener("click", () => add());
+document
+  .getElementById("cartRemoveBtn")
+  .addEventListener("click", () => decrease());
+document.getElementById("cartBtn").addEventListener("click", () => addToCart());
 
 
 
- document.getElementById("cartAddBtn").addEventListener("click", ()=>add());
- document.getElementById("cartRemoveBtn").addEventListener("click", ()=>decrease());
-  document.getElementById("cartBtn").addEventListener("click", ()=>addToCart())
-
+notificationCounter=0;
 
 getComments();
 
+/*
+Toastify({
+text: "This is a toast",
+
+duration: 3000,
+
+  gravity: "bottom", // `top` or `bottom`
+  position: "right", // `left`, `center` or `right`
+
+  style: {
+    background: "linear-gradient(to right, #900202, #ca2c00)",
+  },
+   
+  offset: {
+    x: 100, // horizontal axis - can be a number or a string indicating unity. eg: '2em'
+    y: 100 // vertical axis - can be a number or a string indicating unity. eg: '2em'
+  },
+  
+}).showToast();
+*/
 
 let comment_button = document.getElementById("comment_button");
 comment_button.addEventListener("click", createComment);
