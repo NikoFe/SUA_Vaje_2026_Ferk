@@ -685,6 +685,10 @@ app.post("/validate", async (req, res) => {
  console.log("USER VALIDATE ID: ",rows[0].id );
  const userId= rows[0].id;
 
+ console.log("USER ROLE! ~~~~~~: ",rows[0].status );
+
+
+
 const payload = { sub: String(userId), name: rows[0].username, role: rows[0].status};
 const secret = process.env.JWT_SECRET;
 

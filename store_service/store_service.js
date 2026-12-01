@@ -41,18 +41,6 @@ if (process.env.NODE_ENV === "test") {
 app.decorateRequest("user", null);
 
 
-/*
-function fetchOtherService(request, url, options = {}) {
-  const headers = { ...(options.headers || {}) };
-  const authorization = request.headers.authorization;
-  if (authorization) {
-    headers.Authorization = authorization;
-  }
-
-  return fetch(url, { ...options, headers });
-}
-*/
-
 function fetchOtherService(request, url, options = {}) {
   const headers = { ...(options.headers || {}) };
   const authorization = request.headers.authorization;
@@ -71,22 +59,16 @@ async function authenticateToken(request, reply) {
   const authorization = request.headers.authorization || "";
   const bearerMatch = authorization.match(/^Bearer\s+(\S+)$/i);
 
-  console.log("bearerMatch: ", bearerMatch);
-
   if (!bearerMatch) {
     const message = authorization ? "Invalid or expired token" : "Token missing";
     return reply.code(401).send({ message });
   }
 
   try {
-   console.log("BEARER: ", bearerMatch[1]);
-
-
     const decoded = jwt.verify(bearerMatch[1], process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
 
-    console.log("DECODED: ", bearerMatch[1]);
     if (!decoded || typeof decoded !== "object" || !decoded.sub) {
       return reply.code(401).send({ message: "Invalid or expired token" });
     }
@@ -131,20 +113,22 @@ function isRequestBody(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-async function requireAdmin(userId, reply) {
+async function requireAdmin(request, reply) {
+  const userId = request.user?.sub;
   if (userId === undefined || userId === null || userId === "") {
     reply.code(401).send({ error: "Authentication is required" });
     return false;
   }
 
-  const parsedUserId = parseInt(userId);
-  if (parsedUserId === null) {
-    reply.code(400).send({ error: "A valid user_id is required" });
+  const parsedUserId = Number(userId);
+  if (!Number.isSafeInteger(parsedUserId) || parsedUserId <= 0) {
+    reply.code(401).send({ error: "Invalid authenticated user" });
     return false;
   }
 
   try {
     const response = await fetchOtherService(
+      request,
       `${USER_SERVICE_URL}/status/${encodeURIComponent(parsedUserId)}`,
     );
     const result = await response.json();
@@ -457,15 +441,18 @@ app.get("/comments/:id", { preHandler: authenticateToken }, async (request, repl
  *         description: Unable to create product
  */
 app.post("/:user_id", { preHandler: authenticateToken }, async (request, reply) => {
-  const userId = parseInt(request.params.user_id);
-  if (userId === null) {
+  const userId = Number(request.params.user_id);
+  if (!Number.isSafeInteger(userId) || userId <= 0) {
     return reply.code(400).send({ error: "A valid user_id is required" });
+  }
+  if (userId !== Number(request.user.sub)) {
+    return reply.code(403).send({ error: "User ID must match authenticated user" });
   }
   if (!isRequestBody(request.body)) {
     return reply.code(400).send({ error: "A JSON request body is required" });
   }
 
-  const isAdmin = await requireAdmin(userId, reply);
+  const isAdmin = await requireAdmin(request, reply);
   if (!isAdmin) {
     return reply;
   }
@@ -535,10 +522,8 @@ app.post("/:user_id", { preHandler: authenticateToken }, async (request, reply) 
  *         application/json:
  *           schema:
  *             type: object
- *             required: [user_id, name, description, cost, kilograms, allergens, kilojoules, vitamins, stock, discount, image_path]
+ *             required: [name, description, cost, kilograms, allergens, kilojoules, vitamins, stock, discount, image_path]
  *             properties:
- *               user_id:
- *                 type: integer
  *               name:
  *                 type: string
  *               description:
@@ -584,7 +569,7 @@ app.put("/:id", { preHandler: authenticateToken }, async (request, reply) => {
     return reply.code(400).send({ error: "A JSON request body is required" });
   }
 
-  const isAdmin = await requireAdmin(request.body.user_id, reply);
+  const isAdmin = await requireAdmin(request, reply);
   if (!isAdmin) {
     return reply;
   }
@@ -655,16 +640,6 @@ app.put("/:id", { preHandler: authenticateToken }, async (request, reply) => {
  *         required: true
  *         schema:
  *           type: integer
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [user_id]
- *             properties:
- *               user_id:
- *                 type: integer
  *     responses:
  *       '200':
  *         description: Product deleted
@@ -686,11 +661,7 @@ app.delete("/:id", { preHandler: authenticateToken }, async (request, reply) => 
   if (productId === null) {
     return reply.code(400).send({ error: "A valid product ID is required" });
   }
-  if (!isRequestBody(request.body)) {
-    return reply.code(400).send({ error: "A JSON request body is required" });
-  }
-
-  const isAdmin = await requireAdmin(request.body.user_id, reply);
+  const isAdmin = await requireAdmin(request, reply);
   if (!isAdmin) {
     return reply;
   }
