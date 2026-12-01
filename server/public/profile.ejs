@@ -819,10 +819,10 @@ notificationsPreferenceDiv.append(toggleAllPreferencesButton);
 //////////////////////////////////////
   document.getElementById("checkoutButton").addEventListener("click", ()=>checkout());
   notificationCounter=0;
-  getCartItems();
-  getUser();
 
   getShipments();
+  getUser();
+  getCartItems();
   deleteExpired();
   getReceipts();
  // getNotifications();

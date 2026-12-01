@@ -86,6 +86,9 @@ async function login(event){
 
    //now validate
 
+
+
+
    const response2 = await fetch('http://localhost:3010/validate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -94,6 +97,8 @@ async function login(event){
    console.log("RESPONSE2: "+ response2);
 
     if(response2.ok){
+
+   //    res.json({id: req.body.id, username: req.body.username}); 
       window.location.href = `http://localhost:3010/store`;
     }
    }

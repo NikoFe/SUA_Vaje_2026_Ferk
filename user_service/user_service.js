@@ -691,7 +691,7 @@ const secret = process.env.JWT_SECRET;
 console.log("SSSSECRET: ",secret );
 
 const token = jwt.sign(payload, secret, {
-  expiresIn: '40s'
+  expiresIn: '10m'
 });
 
 ////////////
@@ -742,13 +742,11 @@ const token = jwt.sign(payload, secret, {
  *       '500':
  *         description: Unable to create user
  */
-app.post("/create",authenticateToken, async (req, res) => {
+app.post("/create", async (req, res) => {
   console.log("CREATING USER!");
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     return res.status(400).json({ error: "A JSON request body is required" });
   }
-
-
 
   const { id, username, email, password } = req.body;
   const userId = Number(id);
@@ -798,11 +796,32 @@ app.post("/create",authenticateToken, async (req, res) => {
       }),
     });
     console.log("C");
+
+     /*
     await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification_preferences/${userId}`, {
       method: "POST",
     });
 
-     console.log("D");
+     console.log("D");*/
+
+     
+     await fetchOtherService(req,`${NOTIFICATION_SERVICE_URL}/notification_preferences/create/${userId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id: userId,
+        text: "USER SUCCESSFULY CREATED!",
+        type: "USER CREATED",
+        marked_needed_to_delete: 0,
+      }),
+    });
+
+     console.log("E");
+
+
+
+
+
     return res.status(201).json({ output: result });
   } catch (error) {
     console.error("Error creating user:", error);

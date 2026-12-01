@@ -77,7 +77,9 @@ app.use("*", async (context, next) => {
   if (
     path === "/openapi.json" ||
     path === "/api-docs" ||
-    path.startsWith("/api-docs/")
+    path.startsWith("/api-docs/") ||
+    path.startsWith("/notification_preferences/create/") 
+  
   ) {
     return next();
   }
@@ -523,7 +525,9 @@ app.put("/notification_preference/toggle/:user_id", async (context) => {
  *       '500':
  *         description: Unable to create preferences
  */
-app.post("/notification_preferences/:user_id", async (context) => {
+app.post("/notification_preferences/create/:user_id", async (context) => {
+
+  console.log("CREATING NOTIFICATION PREFERENCES!!!!!");
   const userId = parseInt(context.req.param("user_id"));
   if (userId === null) {
     return context.json({ error: "A valid user_id is required" }, 400);

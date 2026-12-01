@@ -3,7 +3,7 @@ const cors = require("cors");
 const mysql = require("mysql2/promise");
 const app = express();
 const path = require("path");
-const session = require ("express-session");
+//const session = require ("express-session");
 const jwt = require('jsonwebtoken');
 const  cookieParser =require('cookie-parser');
 
@@ -52,62 +52,58 @@ function fetchService(req, url, options = {}) {
 }
 
 
-/*
-function authenticatePageToken(req, res, next) {
-  res.set("Cache-Control", "no-store");
+function authenticateTokenCookie(req, res, next) {
 
   const token = req.cookies && req.cookies[AUTH_COOKIE_NAME];
+
   if (!token) {
-    return res.status(401).json({ message: "Invalid or expired token" });
+    return res.status(401).json({
+      error: "Please sign in first"
+    });
+  }
+
+  if (!process.env.JWT_SECRET) {
+    console.error("JWT_SECRET is not configured");
+    return res.status(500).json({
+      error: "Authentication is not configured"
+    });
   }
 
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET, {
-      algorithms: ["HS256"],
-    });
+    decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET,
+      { algorithms: ["HS256"] }
+    );
   } catch (error) {
     res.clearCookie(AUTH_COOKIE_NAME, {
-      httpOnly: true,
       secure: AUTH_COOKIE_OPTIONS.secure,
       sameSite: AUTH_COOKIE_OPTIONS.sameSite,
       path: AUTH_COOKIE_OPTIONS.path,
     });
-    return res.status(401).json({ message: "Invalid or expired token" });
+    return res.status(401).json({
+      error: "Invalid or expired token"
+    });
   }
 
   if (!decoded || typeof decoded !== "object" || !decoded.sub) {
     res.clearCookie(AUTH_COOKIE_NAME, {
-      httpOnly: true,
       secure: AUTH_COOKIE_OPTIONS.secure,
       sameSite: AUTH_COOKIE_OPTIONS.sameSite,
       path: AUTH_COOKIE_OPTIONS.path,
     });
-    return res.status(401).json({ message: "Invalid or expired token" });
+    return res.status(401).json({
+      error: "Invalid or expired token"
+    });
   }
 
   req.user = decoded;
   return next();
-}*/
-
+}
 
 
 app.use(express.static(path.join(__dirname, "public")));
-app.use(
-  session({
-    name: "app.sid",
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-   cookie: {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 1000 * 60 * 60 // 1 hour
-    }
-  })
-);
-
 
 
 ///////////////
@@ -120,12 +116,12 @@ app.get("/", (req, res) => {
   res.render("login");
 });
 
-app.get("/store", (req, res) => {
+app.get("/store", /*authenticateTokenCookie,*/ (req, res) => {
 
        res.render("store");
 
 });
-app.get('/create', async(req, res) => {
+app.get('/create', authenticateTokenCookie, async(req, res) => {
      res.render("create");
 
 })
@@ -141,23 +137,22 @@ app.get('/register', async(req, res) => {
 
 })
 
-app.get("/single_product/:id", (req, res) => {
+app.get("/single_product/:id",  /*authenticateTokenCookie,*/ (req, res) => {
 
        id= parseInt(req.params.id)
        res.render("product", {id_param: id});
 });
 
-app.get("/payment", (req, res) => {
+app.get("/payment", authenticateTokenCookie, (req, res) => {
 
-       id= parseInt(req.session.userId);
+       const id = Number.parseInt(req.user.sub, 10);
        res.render("payment", {id_param: id});
 });
 
-app.get("/profile", (req, res) => {
- /* if (!req.session.userId) {
-    return res.status(401).json({ message: "Invalid or expired token" });
-  }*/
-  return res.render("profile", { user_id: req.session.userId });
+app.get("/profile", authenticateTokenCookie, (req, res) => {
+ console.log("PROFILE ID: ", req.user.sub );
+
+  return res.render("profile", { user_id: req.user.sub });
 });
 
 
@@ -171,6 +166,14 @@ app.post("/validate", async (req, res) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        res.clearCookie(AUTH_COOKIE_NAME, {
+          secure: AUTH_COOKIE_OPTIONS.secure,
+          sameSite: AUTH_COOKIE_OPTIONS.sameSite,
+          path: AUTH_COOKIE_OPTIONS.path,
+        });
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
       return res.status(502).send("Authentication service unavailable");
     }
   //*** 
@@ -193,9 +196,14 @@ app.post("/validate", async (req, res) => {
       return res.status(502).json({ message: "Authentication token has no subject" });
     }
 
-    res.cookie(AUTH_COOKIE_NAME, token, AUTH_COOKIE_OPTIONS);
-    req.session.userId = claims.sub;
-    req.session.username = claims.name;
+    //send cookie to client
+    const tokenMaxAge = Number.isFinite(claims.exp)
+      ? Math.max(claims.exp * 1000 - Date.now(), 0)
+      : AUTH_COOKIE_OPTIONS.maxAge;
+    res.cookie(AUTH_COOKIE_NAME, token, {
+      ...AUTH_COOKIE_OPTIONS,
+      maxAge: tokenMaxAge,
+    });
     return res.send("OK");
   } catch (error) {
     console.error("Error contacting User Service:", error);
@@ -203,7 +211,7 @@ app.post("/validate", async (req, res) => {
   }
 });
 ////////////////////////////////////////////////////////USER
-app.get('/update/:id'/**/, async (req, res) => {
+app.get('/update/:id'/**/,authenticateTokenCookie, async (req, res) => {
     const productId = Number.parseInt(req.params.id, 10);
     if (Number.isNaN(productId)) {
         return res.status(400).send("Invalid product ID");
@@ -233,7 +241,7 @@ app.get('/update/:id'/**/, async (req, res) => {
 //////////////////////////////////////
 ///////////STORE ROUTE
 
-app.get('/store/products'/**/, async (req, res) => {
+app.get('/store/products'/**/,authenticateTokenCookie, async (req, res) => {
     try {
         // Send a request to the Store REST Service
 
@@ -265,7 +273,7 @@ app.get('/store/products'/**/, async (req, res) => {
 });
 
 
-app.get("/single_product/:id/information"/**/, async (req, res) => {
+app.get("/single_product/:id/information"/**/,authenticateTokenCookie, async (req, res) => {
 
          id= parseInt(req.params.id)
         const response = await fetchService(req, `${STORE_SERVICE_URL}/${id}`);
@@ -281,10 +289,11 @@ app.get("/single_product/:id/information"/**/, async (req, res) => {
 });
 
 
-app.delete("/single_product/:id"/**/, async (req, res) => {
+app.delete("/single_product/:id"/**/,authenticateTokenCookie, async (req, res) => {
 
       //*** 
-  if (!req.session.userId) {
+
+  if (!req.user.sub) {
     return res.status(401).json({ error: "Invalid token, Please sign in first" });
   }
 
@@ -297,7 +306,7 @@ app.delete("/single_product/:id"/**/, async (req, res) => {
     const response = await fetchService(req, `${STORE_SERVICE_URL}/${productId}`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: req.session.userId }),
+      body: JSON.stringify({ user_id: req.user.sub }),
     });
     const result = await response.json();
     return res.status(response.status).json(result);
@@ -307,21 +316,21 @@ app.delete("/single_product/:id"/**/, async (req, res) => {
   }
 });
 
-app.get('/store/products/:id'/**/, async (req, res) => {
+app.get('/store/products/:id'/**/,authenticateTokenCookie, async (req, res) => {
     id= parseInt(req.params.id);
 
     }  )
 
 
-app.post('/store/products'/**/, async(req, res) => {
+app.post('/store/products'/**/,authenticateTokenCookie, async(req, res) => {
 
-   if (!req.session.userId) {
+   if (!req.user.sub) {
      console.log("ERROR!, USER NOT SIGNED IN!");
      return res.status(403).json({ error: "Please sign in first" });
    }
 
     try {
-        const response = await fetchService(req, `${STORE_SERVICE_URL}/${encodeURIComponent(req.session.userId)}`, {
+        const response = await fetchService(req, `${STORE_SERVICE_URL}/${encodeURIComponent(req.user.sub)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(req.body)
@@ -335,11 +344,11 @@ app.post('/store/products'/**/, async(req, res) => {
     }
 });
 
-app.put('/store/products/:id'/**/, async (req, res) => {
+app.put('/store/products/:id'/**/,authenticateTokenCookie, async (req, res) => {
 
     console.log("UPDATE!!!!!!!!");
 
-   if (!req.session.userId) {
+   if (!req.user.sub) {
      console.log("ERROR!, USER NOT SIGNED IN!");
      return res.status(403).json({ error: "Please sign in first" });
    }
@@ -352,7 +361,7 @@ app.put('/store/products/:id'/**/, async (req, res) => {
             headers: { 'Content-Type': 'application/json' },
          //   body: JSON.stringify(req.body)
 
-         body: JSON.stringify({ ...req.body, user_id: req.session.userId })
+         body: JSON.stringify({ ...req.body, user_id: req.user.sub })
 
         });
         console.log("BBBBBBBBB")
@@ -369,7 +378,7 @@ app.put('/store/products/:id'/**/, async (req, res) => {
 });
 
 
-app.get("/comments/"/**/, async (req, res) => {
+app.get("/comments/"/**/,authenticateTokenCookie, async (req, res) => {
     try {
         const response = await fetchService(req, `${STORE_SERVICE_URL}/comments`);
         const result = await response.json();
@@ -380,7 +389,7 @@ app.get("/comments/"/**/, async (req, res) => {
     }
 });
 
-app.get("/comments/:id"/**/, async (req, res) => {
+app.get("/comments/:id"/**/,authenticateTokenCookie, async (req, res) => {
     try {
         const response = await fetchService(req, `${STORE_SERVICE_URL}/comments/${encodeURIComponent(req.params.id)}`
         );
@@ -394,8 +403,10 @@ app.get("/comments/:id"/**/, async (req, res) => {
 
 
 
-app.post('/comments'/**/, async(req, res) => {
-    const { userId, username } = req.session;
+app.post('/comments'/**/,authenticateTokenCookie, async(req, res) => {
+    const userId =req.user.sub;
+    const username=req.user.name;
+    //const { userId, username } = req.session;
 
       //*** 
     if (!userId || !username) {
@@ -422,7 +433,7 @@ app.post('/comments'/**/, async(req, res) => {
     }
 });
 
-app.put('/comments/:id'/**/, async (req, res) => {
+app.put('/comments/:id'/**/,authenticateTokenCookie, async (req, res) => {
 
     console.log ("COMMENTS IDIDIDIDID: ",req.params.id );
 
@@ -431,7 +442,7 @@ app.put('/comments/:id'/**/, async (req, res) => {
             const response = await fetchService(req, `${STORE_SERVICE_URL}/comments/${req.params.id}`, {
       method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...req.body, user_id: req.session.userId })
+            body: JSON.stringify({ ...req.body, user_id: req.user.sub })
         });
         const result = await response.json();
         res.status(response.status).json(result);
@@ -442,20 +453,20 @@ app.put('/comments/:id'/**/, async (req, res) => {
 });
 
 
-app.delete("/comments/:id"/**/, async (req, res) => {
+app.delete("/comments/:id"/**/,authenticateTokenCookie, async (req, res) => {
 
          id= parseInt(req.params.id);
   //     console.log("REQ_BODY:  ", req.body );
 
-        console.log("DELETE USER ID: ", req.session.userId );
+        console.log("DELETE USER ID: ", req.user.sub );
 
    try {
         const response = await fetchService(req, `${STORE_SERVICE_URL}/comments/${id}`, {
           method: "DELETE",
           headers: { 'Content-Type': 'application/json' },
 
-      //   body: JSON.stringify ({user_id: req.session.userId })
-            body: JSON.stringify ({user_id: req.session.userId})
+      //   body: JSON.stringify ({user_id: req.user.sub })
+            body: JSON.stringify ({user_id: req.user.sub})
         });
 
         const result = await response.json();
@@ -475,9 +486,9 @@ app.delete("/comments/:id"/**/, async (req, res) => {
              //USER SERVICE//
 //////////////////////////////////////////////////////
 
-app.get("/user/cart"/**/, async (req, res) => {
+app.get("/user/cart"/**/,authenticateTokenCookie, async (req, res) => {
     //*** 
-    const { userId } = req.session;
+    const userId = req.user.sub;
     if (!userId) {
         return res.status(401).json({ error: "Please log in to view your cart" });
     }
@@ -493,7 +504,9 @@ app.get("/user/cart"/**/, async (req, res) => {
 });
 
 
-app.post("/user/create"/**/, async(req,res) => { //*** */
+
+  //CREATING user
+app.post("/user/create", async(req,res) => {
 
         const response = await fetchService(req,`${USER_SERVICE_URL}/create`, {
             method: 'POST',
@@ -508,16 +521,27 @@ app.post("/user/create"/**/, async(req,res) => { //*** */
     }
 
       //console.log("RRRRRRRRR: ", req.body);
+    else{
 
-       req.session.userId = req.body.id;
+        /*
+       req.user.sub = req.body.id;
        req.session.username = req.body.username;
        req.session.email = req.body.email;
-       res.send("OK");    
+       */
+     //  res.json({id: req.body.id, username: req.body.username}); 
+     res.status(200).send("OK");
+
+    }
+   
+
+
+
+       
 
 })
 
 
-app.get("/user/:id"/**/, async(req,res) => {  //*** */
+app.get("/user/:id"/**/,authenticateTokenCookie, async(req,res) => {  //*** */
     const id = Number.parseInt(req.params.id, 10);
     if (Number.isNaN(id)) {
         return res.status(400).json({ error: "Invalid user ID" });
@@ -534,9 +558,10 @@ app.get("/user/:id"/**/, async(req,res) => {  //*** */
 });
 
 
-app.put("/user/cart"/**/, async (req, res) => {
+app.put("/user/cart"/**/,authenticateTokenCookie, async (req, res) => {
     //*** 
-    const { userId } = req.session;
+   const userId = req.user.sub;
+   // const { userId } = req.session;
     if (!userId) {
         return res.status(401).json({ error: "Please log in to update your cart" });
     }
@@ -564,7 +589,7 @@ app.put("/user/cart"/**/, async (req, res) => {
 });
 
 
-app.put("/user/:id"/**/, async(req,res) => {
+app.put("/user/:id"/**/,authenticateTokenCookie, async(req,res) => {
 
     console.log("USER UPDATE!");
     const id = Number.parseInt(req.params.id, 10);
@@ -599,9 +624,11 @@ app.put("/user/:id"/**/, async(req,res) => {
 /////////USER CART//////////
 
 
-app.post("/user/cart"/**/, async (req, res) => {
+app.post("/user/cart"/**/,authenticateTokenCookie, async (req, res) => {
     //*** 
-    const { userId } = req.session;
+    //const { userId } = req.session;
+   const userId = req.user.sub;
+
     if (!userId) {
         return res.status(401).json({ error: "Please log in to add items to your cart" });
     }
@@ -625,7 +652,7 @@ app.post("/user/cart"/**/, async (req, res) => {
     }
 });
 
-app.delete("/user/cart/single/:id"/**/, async (req, res) => {
+app.delete("/user/cart/single/:id"/**/,authenticateTokenCookie, async (req, res) => {
     console.log("REMOVING ITEM FROM THE CART!");
     //const { userId } = req.session;
     const id = Number.parseInt(req.params.id);
@@ -665,10 +692,11 @@ app.delete("/user/cart/single/:id"/**/, async (req, res) => {
 
 
 
-app.delete("/user/cart/:id"/**/, async (req, res) => {
+app.delete("/user/cart/:id"/**/,authenticateTokenCookie, async (req, res) => {
 
     console.log("CLEARING THE CART!");
-    const { userId } = req.session;
+    //const { userId } = req.session;
+    const userId = req.user.sub;
     const id = Number.parseInt(req.params.id, 10);
 
     //*** 
@@ -707,9 +735,11 @@ app.delete("/user/cart/:id"/**/, async (req, res) => {
 
 
 
-app.delete("/user/cart/"/**/, async (req, res) => {
+app.delete("/user/cart/"/**/,authenticateTokenCookie, async (req, res) => {
     //*** 
-    const { userId } = req.session;
+   // const { userId } = req.session;
+    const userId = req.user.sub;
+
     if (!userId) {
         return res.status(401).json({ error: "Please log in to delete your cart" });
     }
@@ -742,23 +772,23 @@ app.delete("/user/cart/"/**/, async (req, res) => {
  /////////////////////////////
  PAYMENT:
 
- app.post("/receipt"/**/, async (req, res) => {
+ app.post("/receipt"/**/,authenticateTokenCookie, async (req, res) => {
     //*** 
-     if (!req.session.userId) {
+     if (!req.user.sub) {
          return res.status(401).json({ error: "Please log in to check out" });
      }
 
-     console.log("USER ID: ", req.session.userId);
+     console.log("USER ID: ", req.user.sub);
 
 
 
      try {
 
 
-    const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/receipt/`+ req.session.userId, {
+    const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/receipt/`+ req.user.sub, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-     // body: JSON.stringify({ user_id: req.session.userId }),
+     // body: JSON.stringify({ user_id: req.user.sub }),
     });
 
     console.log("POST POST POST RESPONSE: ", response)
@@ -774,7 +804,7 @@ app.delete("/user/cart/"/**/, async (req, res) => {
  });
 
 
- app.post("/receipt_item"/**/, async (req, res) => {
+ app.post("/receipt_item"/**/,authenticateTokenCookie, async (req, res) => {
     try {
 
         
@@ -786,7 +816,7 @@ app.delete("/user/cart/"/**/, async (req, res) => {
         receipt_id: req.body.receipt_id,
         amount: req.body.amount
             })
-     // body: JSON.stringify({ user_id: req.session.userId }),
+     // body: JSON.stringify({ user_id: req.user.sub }),
     });
         const result = await response.json();
         return res.status(response.status).json(result);
@@ -796,19 +826,19 @@ app.delete("/user/cart/"/**/, async (req, res) => {
     }
  });
 
- app.post("/shipment"/**/, async (req, res) => {
+ app.post("/shipment"/**/,authenticateTokenCookie, async (req, res) => {
 
-    console.log("USER SESSION: ", req.session.userId );
+    console.log("USER SESSION: ", req.user.sub );
     try {
 
         const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-            user_id: req.session.userId,
+            user_id: req.user.sub,
             receipt_id: req.body.receipt_id,
                 })
-        // body: JSON.stringify({ user_id: req.session.userId }),
+        // body: JSON.stringify({ user_id: req.user.sub }),
         });
 
         const result = await response.json();
@@ -821,11 +851,11 @@ app.delete("/user/cart/"/**/, async (req, res) => {
  });
 
 
- app.get("/shipment/"/**/, async (req, res) => {
+ app.get("/shipment/"/**/,authenticateTokenCookie, async (req, res) => {
 
 
-        console.log("SESSION ID: ",req.session.userId );
-       const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment/`+req.session.userId);
+        console.log("SESSION ID: ",req.user.sub );
+       const response = await fetchService(req, `${PAYMENT_SERVICE_URL}/shipment/`+req.user.sub);
 
         const result = await response.json();
         console.log("SHIPMENT GET RESULT: ",result );
@@ -833,7 +863,7 @@ app.delete("/user/cart/"/**/, async (req, res) => {
 
  });
 
-app.put("/shipment/:shipment_id"/**/, async (req, res) => {
+app.put("/shipment/:shipment_id"/**/,authenticateTokenCookie, async (req, res) => {
     const shipment_id = Number(req.params.shipment_id);
     if (!Number.isSafeInteger(shipment_id) || shipment_id <= 0) {
         return res.status(400).json({ error: "Invalid shipment ID" });
@@ -845,7 +875,7 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
             {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...req.body, user_id: req.session.userId })
+                body: JSON.stringify({ ...req.body, user_id: req.user.sub })
             }
         );
         const result = await response.json();
@@ -857,7 +887,7 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
 });
 
 
-  app.delete("/shipment/cancel/:shipment_id"/**/, async(req, res)=>{
+  app.delete("/shipment/cancel/:shipment_id"/**/,authenticateTokenCookie, async(req, res)=>{
     console.log("CALLING SHIPMENT CANCEL");
    
     const shipment_id = Number(req.params.shipment_id);
@@ -865,19 +895,19 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
         return res.status(400).json({ error: "Invalid shipment ID" });
     }
     console.log("ShipmentId:", shipment_id);
-    console.log("req.session.userId:",req.session.userId );
+    console.log("req.user.sub:",req.user.sub );
 
     try {
 
        const urlstring = `${PAYMENT_SERVICE_URL}/shipment/cancel/${encodeURIComponent(shipment_id)}`;
        console.log("urlstring: ",urlstring);
        const response = await fetchService(req,
-         `${PAYMENT_SERVICE_URL}/shipment/cancel/${encodeURIComponent(shipment_id)}/`/*+req.session.userId*/,
+         `${PAYMENT_SERVICE_URL}/shipment/cancel/${encodeURIComponent(shipment_id)}/`/*+req.user.sub*/,
         {
               method: "DELETE",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({user_id: req.session.userId})
-        // body: JSON.stringify({ user_id: req.session.userId }),
+              body: JSON.stringify({user_id: req.user.sub})
+        // body: JSON.stringify({ user_id: req.user.sub }),
         });
 
 
@@ -890,7 +920,7 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
     }
   })
 
-  app.delete("/shipment"/**/, async(req, res)=>{
+  app.delete("/shipment"/**/,authenticateTokenCookie, async(req, res)=>{
     console.log( "DELETING EXPIRED");
    
 
@@ -906,7 +936,7 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
 
 
 
-  app.put("/shipment/restart/:shipment_id"/**/, async (req, res)=>{
+  app.put("/shipment/restart/:shipment_id"/**/,authenticateTokenCookie, async (req, res)=>{
 
     //const shipment_id = req.body.shipment_id;
     const shipment_id = Number(req.params.shipment_id);
@@ -916,7 +946,7 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
            `${PAYMENT_SERVICE_URL}/shipment/restart/${shipment_id}`,
             { method: "PUT",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({user_id: req.session.userId})
+              body: JSON.stringify({user_id: req.user.sub})
              }
         );
 
@@ -926,16 +956,16 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
   })
 
 // add user_id later
-  app.get("/receipts/"/**/, async (req, res)=>{
+  app.get("/receipts/"/**/,authenticateTokenCookie, async (req, res)=>{
     //*** 
-    if (!req.session.userId) {
+    if (!req.user.sub) {
         return res.status(401).json({ error: "Please log in to view receipts" });
     }
 
-    console.log("GETTING RECEIPTS FOR USER WITH ID: ", req.session.userId);
+    console.log("GETTING RECEIPTS FOR USER WITH ID: ", req.user.sub);
     try {
         const response = await fetchService(req,
-            `${PAYMENT_SERVICE_URL}/receipts/${encodeURIComponent(req.session.userId)}`
+            `${PAYMENT_SERVICE_URL}/receipts/${encodeURIComponent(req.user.sub)}`
         );
 
         const result = await response.json();
@@ -947,16 +977,16 @@ app.put("/shipment/:shipment_id"/**/, async (req, res) => {
  });
 
 
-app.get("/notification"/**/, async (req, res) => {
+app.get("/notification"/**/,authenticateTokenCookie, async (req, res) => {
     //*** 
-    if (!req.session.userId) {
+    if (!req.user.sub) {
         res.status(401).json({ error: "Please log in to manage notifications" });
         return null;
     }
 
      try {
                  
-        const response = await fetchService(req,`${NOTIFICATION_SERVICE_URL}/notification/${req.session.userId}`);
+        const response = await fetchService(req,`${NOTIFICATION_SERVICE_URL}/notification/${req.user.sub}`);
         const result = await response.json();
         return res.status(response.status).json(result);
     } catch (error) {
@@ -966,10 +996,10 @@ app.get("/notification"/**/, async (req, res) => {
     
 });
 
-app.delete("/notification/:notification_id"/**/, async (req, res) => {
+app.delete("/notification/:notification_id"/**/,authenticateTokenCookie, async (req, res) => {
 
     console.log("CALLING DELETE NOTIFICATIONS");
-    const userId= parseInt(req.session.userId);
+    const userId= parseInt(req.user.sub);
     //const userId = requireNotificationUser(req, res);
     if (!userId) return;
     const notificationId = Number(req.params.notification_id);
@@ -982,7 +1012,7 @@ app.delete("/notification/:notification_id"/**/, async (req, res) => {
             `${NOTIFICATION_SERVICE_URL}/notification/${notificationId}`,
 
          { method: "DELETE",
-           body: JSON.stringify({user_id: req.session.userId})
+           body: JSON.stringify({user_id: req.user.sub})
 
              }
         );
@@ -999,18 +1029,18 @@ app.delete("/notification/:notification_id"/**/, async (req, res) => {
 
 });
 
-app.get("/notification_preferences"/**/, async (req, res) => {
+app.get("/notification_preferences"/**/,authenticateTokenCookie, async (req, res) => {
 
    console.log("GETTING NOTIFACTION PREFERENCES SERVER!");
     //*** 
-    if (!req.session.userId) {
+    if (!req.user.sub) {
         res.status(401).json({ error: "Please log in to manage notifications" });
         return null;
     }
 
  try {
         const response =await fetchService(req,
-            `${NOTIFICATION_SERVICE_URL}/notification_preferences/${req.session.userId}`,
+            `${NOTIFICATION_SERVICE_URL}/notification_preferences/${req.user.sub}`,
         );
        console.log("GET PREFERENCE RESPONSE: ", response);
         const result = await response.json();
@@ -1023,9 +1053,9 @@ app.get("/notification_preferences"/**/, async (req, res) => {
     }
 });
 
-app.put("/notification_preferences/toggle"/**/, async (req, res) => {
+app.put("/notification_preferences/toggle"/**/,authenticateTokenCookie, async (req, res) => {
 
-    const userId = req.session.userId;
+    const userId = req.user.sub;
     console.log ("TYPE: ",req.body.type);
     if (!userId) return;
 
@@ -1043,8 +1073,8 @@ app.put("/notification_preferences/toggle"/**/, async (req, res) => {
 });
 
 
-app.delete("/notification_preferences"/**/,async (req, res) => {
-    const userId = req.session.userId;
+app.delete("/notification_preferences"/**/,authenticateTokenCookie,async (req, res) => {
+    const userId = req.user.sub;
    console.log ("DISABLING ALL");
     if (!userId) return;
 
@@ -1059,8 +1089,8 @@ app.delete("/notification_preferences"/**/,async (req, res) => {
         return res.status(response.status).json(result);
 });
 
-app.put("/notification_preferences/enable_all"/**/, async (req, res) => {
-    const userId = req.session.userId;
+app.put("/notification_preferences/enable_all"/**/,authenticateTokenCookie, async (req, res) => {
+    const userId = req.user.sub;
   
     if (!userId) return;
    console.log ("ENABLING ALL");
@@ -1077,9 +1107,11 @@ app.put("/notification_preferences/enable_all"/**/, async (req, res) => {
 });
 
 
-app.get("/session_id" , async (req, res )=>{
 
- res.json ({userId:req.session.userId});
+app.get("/session_id" ,authenticateTokenCookie, async (req, res )=>{
+
+    res.json({userId: req.user.sub })
+ //res.json ({userId:req.user.sub});
     
 })
 
