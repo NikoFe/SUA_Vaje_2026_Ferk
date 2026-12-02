@@ -1,0 +1,282 @@
+ ✔ notification_app                        Built                                                       0.0s 
+ ✔ notification_database                   Built                                                       0.0s 
+ ✔ payment_app                             Built                                                       0.0s 
+ ✔ payment_database                        Built                                                       0.0s 
+ ✔ server_app                              Built                                                       0.0s 
+ ✔ store_app                               Built                                                       0.0s 
+ ✔ store_database                          Built                                                       0.0s 
+ ✔ user_app                                Built                                                       0.0s 
+ ✔ user_database                           Built                                                       0.0s 
+ ✔ Network naloga_1_app_network            Created                                                     0.1s 
+ ✔ Volume "naloga_1_store_db_data"         Created                                                     0.0s 
+ ✔ Volume "naloga_1_payment_db_data"       Created                                                     0.0s 
+ ✔ Volume "naloga_1_notification_db_data"  Created                                                     0.0s 
+ ✔ Volume "naloga_1_user_db_data"          Created                                                     0.0s 
+ ✔ Container user_mysql_db                 Created                                                     1.8s 
+ ✔ Container store_mysql_db                Created                                                     1.8s 
+ ✔ Container payment_mysql_db              Created                                                     1.8s 
+ ✔ Container server_service                Created                                                     4.3s 
+ ✔ Container notification_mysql_db         Created                                                     1.8s 
+ ✔ Container user_service                  Created                                                     2.5s 
+ ✔ Container payment_service               Created                                                     2.5s 
+ ✔ Container notification_service          Created                                                     2.5s 
+ ✔ Container store_service                 Created                                                     2.8s 
+Attaching to notification_mysql_db, notification_service, payment_mysql_db, payment_service, server_service, store_mysql_db, store_service, user_mysql_db, user_service
+payment_mysql_db       | 2026-12-01 23:09:15+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+notification_mysql_db  | 2026-12-01 23:09:15+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+store_mysql_db         | 2026-12-01 23:09:15+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+user_mysql_db          | 2026-12-01 23:09:15+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+server_service         | 
+server_service         | > server@1.0.0 dev
+server_service         | > nodemon server.js
+server_service         | 
+user_mysql_db          | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+server_service         | [nodemon] 3.1.14
+server_service         | [nodemon] to restart at any time, enter `rs`
+store_mysql_db         | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+server_service         | [nodemon] watching path(s): *.*
+server_service         | [nodemon] watching extensions: js,mjs,cjs,json
+server_service         | [nodemon] starting `node server.js`
+payment_mysql_db       | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+store_mysql_db         | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+user_mysql_db          | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+payment_mysql_db       | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+notification_mysql_db  | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+notification_mysql_db  | 2026-12-01 23:09:16+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+payment_mysql_db       | 2026-12-01 23:09:17+00:00 [Note] [Entrypoint]: Initializing database files
+payment_mysql_db       | 2026-12-01T23:09:17.124662Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+payment_mysql_db       | 2026-12-01T23:09:17.128824Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.0.46) initializing of server in progress as process 81
+store_mysql_db         | 2026-12-01 23:09:17+00:00 [Note] [Entrypoint]: Initializing database files
+user_mysql_db          | 2026-12-01 23:09:17+00:00 [Note] [Entrypoint]: Initializing database files
+payment_mysql_db       | 2026-12-01T23:09:17.189736Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+store_mysql_db         | 2026-12-01T23:09:17.194847Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+user_mysql_db          | 2026-12-01T23:09:17.214708Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+store_mysql_db         | 2026-12-01T23:09:17.196091Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.0.46) initializing of server in progress as process 80
+user_mysql_db          | 2026-12-01T23:09:17.214918Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.0.46) initializing of server in progress as process 81
+store_mysql_db         | 2026-12-01T23:09:17.256302Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+user_mysql_db          | 2026-12-01T23:09:17.251833Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+notification_mysql_db  | 2026-12-01 23:09:17+00:00 [Note] [Entrypoint]: Initializing database files
+notification_mysql_db  | 2026-12-01T23:09:17.468452Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+notification_mysql_db  | 2026-12-01T23:09:17.468747Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.0.46) initializing of server in progress as process 80
+notification_mysql_db  | 2026-12-01T23:09:17.502206Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+server_service         | ◇ injected env (3) from .env
+server_service         | OK Server is running on http://localhost:3010
+payment_mysql_db       | 2026-12-01T23:09:21.262888Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+notification_mysql_db  | 2026-12-01T23:09:21.626730Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+user_mysql_db          | 2026-12-01T23:09:21.748916Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+store_mysql_db         | 2026-12-01T23:09:21.769266Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+notification_mysql_db  | 2026-12-01T23:09:26.638352Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+payment_mysql_db       | 2026-12-01T23:09:26.765006Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+store_mysql_db         | 2026-12-01T23:09:26.791640Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+user_mysql_db          | 2026-12-01T23:09:27.191578Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+notification_mysql_db  | 2026-12-01 23:09:35+00:00 [Note] [Entrypoint]: Database files initialized
+notification_mysql_db  | 2026-12-01 23:09:35+00:00 [Note] [Entrypoint]: Starting temporary server
+store_mysql_db         | 2026-12-01 23:09:35+00:00 [Note] [Entrypoint]: Database files initialized
+store_mysql_db         | 2026-12-01 23:09:35+00:00 [Note] [Entrypoint]: Starting temporary server
+user_mysql_db          | 2026-12-01 23:09:35+00:00 [Note] [Entrypoint]: Database files initialized
+user_mysql_db          | 2026-12-01 23:09:35+00:00 [Note] [Entrypoint]: Starting temporary server
+notification_mysql_db  | 2026-12-01T23:09:35.866259Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+notification_mysql_db  | 2026-12-01T23:09:35.873449Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 143
+store_mysql_db         | 2026-12-01T23:09:35.881842Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+notification_mysql_db  | 2026-12-01T23:09:35.920540Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+store_mysql_db         | 2026-12-01T23:09:35.886040Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 146
+store_mysql_db         | 2026-12-01T23:09:35.930255Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+payment_mysql_db       | 2026-12-01 23:09:36+00:00 [Note] [Entrypoint]: Database files initialized
+payment_mysql_db       | 2026-12-01 23:09:36+00:00 [Note] [Entrypoint]: Starting temporary server
+user_mysql_db          | 2026-12-01T23:09:36.344713Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+user_mysql_db          | 2026-12-01T23:09:36.349144Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 143
+user_mysql_db          | 2026-12-01T23:09:36.392028Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+payment_mysql_db       | 2026-12-01T23:09:36.896027Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+payment_mysql_db       | 2026-12-01T23:09:36.901480Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 141
+payment_mysql_db       | 2026-12-01T23:09:36.966227Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+notification_mysql_db  | 2026-12-01T23:09:37.036202Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+store_mysql_db         | 2026-12-01T23:09:37.073647Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+user_mysql_db          | 2026-12-01T23:09:37.331956Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+payment_mysql_db       | 2026-12-01T23:09:37.739547Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+notification_mysql_db  | 2026-12-01T23:09:37.797432Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+notification_mysql_db  | 2026-12-01T23:09:37.797558Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+notification_mysql_db  | 2026-12-01T23:09:37.809357Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+store_mysql_db         | 2026-12-01T23:09:37.857241Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+store_mysql_db         | 2026-12-01T23:09:37.857421Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+notification_mysql_db  | 2026-12-01T23:09:37.865697Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+store_mysql_db         | 2026-12-01T23:09:37.875470Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+notification_mysql_db  | 2026-12-01T23:09:37.866108Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+notification_mysql_db  | 2026-12-01 23:09:37+00:00 [Note] [Entrypoint]: Temporary server started.
+store_mysql_db         | 2026-12-01T23:09:37.941827Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+store_mysql_db         | 2026-12-01T23:09:37.941868Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+notification_mysql_db  | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+store_mysql_db         | 2026-12-01 23:09:37+00:00 [Note] [Entrypoint]: Temporary server started.
+store_mysql_db         | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+user_mysql_db          | 2026-12-01T23:09:38.076902Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+user_mysql_db          | 2026-12-01T23:09:38.077471Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+user_mysql_db          | 2026-12-01T23:09:38.086887Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+user_mysql_db          | 2026-12-01T23:09:38.144649Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+user_mysql_db          | 2026-12-01T23:09:38.146147Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+user_mysql_db          | 2026-12-01 23:09:38+00:00 [Note] [Entrypoint]: Temporary server started.
+user_mysql_db          | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+payment_mysql_db       | 2026-12-01T23:09:38.626285Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+payment_mysql_db       | 2026-12-01T23:09:38.626430Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+payment_mysql_db       | 2026-12-01T23:09:38.635225Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+payment_mysql_db       | 2026-12-01T23:09:38.691540Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+payment_mysql_db       | 2026-12-01T23:09:38.692281Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+payment_mysql_db       | 2026-12-01 23:09:38+00:00 [Note] [Entrypoint]: Temporary server started.
+payment_mysql_db       | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+notification_mysql_db  | Warning: Unable to load '/usr/share/zoneinfo/iso3166.tab' as time zone. Skipping it.
+notification_mysql_db  | Warning: Unable to load '/usr/share/zoneinfo/leap-seconds.list' as time zone. Skipping it.
+notification_mysql_db  | Warning: Unable to load '/usr/share/zoneinfo/leapseconds' as time zone. Skipping it.
+store_mysql_db         | Warning: Unable to load '/usr/share/zoneinfo/iso3166.tab' as time zone. Skipping it.
+store_mysql_db         | Warning: Unable to load '/usr/share/zoneinfo/leap-seconds.list' as time zone. Skipping it.
+user_mysql_db          | Warning: Unable to load '/usr/share/zoneinfo/iso3166.tab' as time zone. Skipping it.
+store_mysql_db         | Warning: Unable to load '/usr/share/zoneinfo/leapseconds' as time zone. Skipping it.
+user_mysql_db          | Warning: Unable to load '/usr/share/zoneinfo/leap-seconds.list' as time zone. Skipping it.
+user_mysql_db          | Warning: Unable to load '/usr/share/zoneinfo/leapseconds' as time zone. Skipping it.
+payment_mysql_db       | Warning: Unable to load '/usr/share/zoneinfo/iso3166.tab' as time zone. Skipping it.
+payment_mysql_db       | Warning: Unable to load '/usr/share/zoneinfo/leap-seconds.list' as time zone. Skipping it.
+payment_mysql_db       | Warning: Unable to load '/usr/share/zoneinfo/leapseconds' as time zone. Skipping it.
+notification_mysql_db  | Warning: Unable to load '/usr/share/zoneinfo/tzdata.zi' as time zone. Skipping it.
+notification_mysql_db  | Warning: Unable to load '/usr/share/zoneinfo/zone.tab' as time zone. Skipping it.
+notification_mysql_db  | Warning: Unable to load '/usr/share/zoneinfo/zone1970.tab' as time zone. Skipping it.
+store_mysql_db         | Warning: Unable to load '/usr/share/zoneinfo/tzdata.zi' as time zone. Skipping it.
+store_mysql_db         | Warning: Unable to load '/usr/share/zoneinfo/zone.tab' as time zone. Skipping it.
+store_mysql_db         | Warning: Unable to load '/usr/share/zoneinfo/zone1970.tab' as time zone. Skipping it.
+user_mysql_db          | Warning: Unable to load '/usr/share/zoneinfo/tzdata.zi' as time zone. Skipping it.
+user_mysql_db          | Warning: Unable to load '/usr/share/zoneinfo/zone.tab' as time zone. Skipping it.
+user_mysql_db          | Warning: Unable to load '/usr/share/zoneinfo/zone1970.tab' as time zone. Skipping it.
+notification_mysql_db  | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: Creating database notification_schema
+notification_mysql_db  | 
+notification_mysql_db  | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/init.sql
+payment_mysql_db       | Warning: Unable to load '/usr/share/zoneinfo/tzdata.zi' as time zone. Skipping it.
+payment_mysql_db       | Warning: Unable to load '/usr/share/zoneinfo/zone.tab' as time zone. Skipping it.
+payment_mysql_db       | Warning: Unable to load '/usr/share/zoneinfo/zone1970.tab' as time zone. Skipping it.
+store_mysql_db         | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: Creating database store
+store_mysql_db         | 
+store_mysql_db         | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/init.sql
+notification_mysql_db  | 
+notification_mysql_db  | 
+notification_mysql_db  | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: Stopping temporary server
+notification_mysql_db  | 2026-12-01T23:09:45.413562Z 12 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.0.46).
+user_mysql_db          | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: Creating database user
+user_mysql_db          | 
+user_mysql_db          | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/init.sql
+store_mysql_db         | 
+store_mysql_db         | 
+store_mysql_db         | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: Stopping temporary server
+store_mysql_db         | 2026-12-01T23:09:45.679890Z 12 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.0.46).
+payment_mysql_db       | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: Creating database payment
+payment_mysql_db       | 
+payment_mysql_db       | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/init.sql
+user_mysql_db          | 
+user_mysql_db          | 
+user_mysql_db          | 2026-12-01 23:09:45+00:00 [Note] [Entrypoint]: Stopping temporary server
+user_mysql_db          | 2026-12-01T23:09:45.841364Z 12 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.0.46).
+payment_mysql_db       | 
+payment_mysql_db       | 
+payment_mysql_db       | 2026-12-01 23:09:46+00:00 [Note] [Entrypoint]: Stopping temporary server
+payment_mysql_db       | 2026-12-01T23:09:46.091494Z 12 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.0.46).
+payment_mysql_db       | 2026-12-01T23:09:47.851848Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.0.46)  MySQL Community Server - GPL.
+notification_mysql_db  | 2026-12-01T23:09:48.079482Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.0.46)  MySQL Community Server - GPL.
+payment_mysql_db       | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: Temporary server stopped
+payment_mysql_db       | 
+payment_mysql_db       | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+store_mysql_db         | 2026-12-01T23:09:48.118611Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.0.46)  MySQL Community Server - GPL.
+payment_mysql_db       | 
+user_mysql_db          | 2026-12-01T23:09:48.287440Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.0.46)  MySQL Community Server - GPL.
+payment_mysql_db       | 2026-12-01T23:09:48.401231Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+payment_mysql_db       | 2026-12-01T23:09:48.404282Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 1
+payment_mysql_db       | 2026-12-01T23:09:48.420556Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+notification_mysql_db  | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: Temporary server stopped
+notification_mysql_db  | 
+notification_mysql_db  | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+notification_mysql_db  | 
+store_mysql_db         | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: Temporary server stopped
+store_mysql_db         | 
+store_mysql_db         | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+store_mysql_db         | 
+notification_mysql_db  | 2026-12-01T23:09:48.766674Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+notification_mysql_db  | 2026-12-01T23:09:48.769615Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 1
+notification_mysql_db  | 2026-12-01T23:09:48.785003Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+user_mysql_db          | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: Temporary server stopped
+user_mysql_db          | 
+user_mysql_db          | 2026-12-01 23:09:48+00:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+user_mysql_db          | 
+payment_mysql_db       | 2026-12-01T23:09:48.886043Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+store_mysql_db         | 2026-12-01T23:09:49.072919Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+store_mysql_db         | 2026-12-01T23:09:49.076538Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 1
+store_mysql_db         | 2026-12-01T23:09:49.091380Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+user_mysql_db          | 2026-12-01T23:09:49.250978Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+user_mysql_db          | 2026-12-01T23:09:49.254238Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 1
+user_mysql_db          | 2026-12-01T23:09:49.268090Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+notification_mysql_db  | 2026-12-01T23:09:49.325650Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+payment_mysql_db       | 2026-12-01T23:09:49.456952Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+payment_mysql_db       | 2026-12-01T23:09:49.457083Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+payment_mysql_db       | 2026-12-01T23:09:49.466233Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+payment_mysql_db       | 2026-12-01T23:09:49.520234Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+payment_mysql_db       | 2026-12-01T23:09:49.521664Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+store_mysql_db         | 2026-12-01T23:09:49.640545Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+user_mysql_db          | 2026-12-01T23:09:49.755299Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+notification_mysql_db  | 2026-12-01T23:09:49.890333Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+notification_mysql_db  | 2026-12-01T23:09:49.890458Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+notification_mysql_db  | 2026-12-01T23:09:49.899003Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+notification_mysql_db  | 2026-12-01T23:09:49.952000Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+notification_mysql_db  | 2026-12-01T23:09:49.952317Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+store_mysql_db         | 2026-12-01T23:09:50.238853Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+store_mysql_db         | 2026-12-01T23:09:50.238975Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+store_mysql_db         | 2026-12-01T23:09:50.247108Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+store_mysql_db         | 2026-12-01T23:09:50.299598Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+store_mysql_db         | 2026-12-01T23:09:50.299813Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+user_mysql_db          | 2026-12-01T23:09:50.351870Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+user_mysql_db          | 2026-12-01T23:09:50.352014Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+user_mysql_db          | 2026-12-01T23:09:50.360696Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+user_mysql_db          | 2026-12-01T23:09:50.406793Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+user_mysql_db          | 2026-12-01T23:09:50.407143Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+store_service          | 
+store_service          | > naloga_1@1.0.0 dev
+store_service          | > nodemon store_service.js
+user_service           | 
+store_service          | 
+user_service           | > user_service@1.0.0 dev
+user_service           | > nodemon user_service.js
+user_service           | 
+notification_service   | 
+notification_service   | > notification_service@1.0.0 dev
+notification_service   | > nodemon notification_service.js
+notification_service   | 
+payment_service        | 
+payment_service        | > payment@1.0.0 dev
+payment_service        | > nodemon payment.js
+store_service          | [nodemon] 3.1.14
+payment_service        | 
+store_service          | [nodemon] to restart at any time, enter `rs`
+user_service           | [nodemon] 3.1.14
+store_service          | [nodemon] watching path(s): *.*
+user_service           | [nodemon] to restart at any time, enter `rs`
+store_service          | [nodemon] watching extensions: js,mjs,cjs,json
+user_service           | [nodemon] watching path(s): *.*
+store_service          | [nodemon] starting `node store_service.js`
+user_service           | [nodemon] watching extensions: js,mjs,cjs,json
+user_service           | [nodemon] starting `node user_service.js`
+notification_service   | [nodemon] 3.1.14
+notification_service   | [nodemon] to restart at any time, enter `rs`
+notification_service   | [nodemon] watching path(s): *.*
+notification_service   | [nodemon] watching extensions: js,mjs,cjs,json
+notification_service   | [nodemon] starting `node notification_service.js`
+payment_service        | [nodemon] 3.1.14
+payment_service        | [nodemon] to restart at any time, enter `rs`
+payment_service        | [nodemon] watching path(s): *.*
+payment_service        | [nodemon] watching extensions: js,mjs,cjs,json
+payment_service        | [nodemon] starting `node payment.js`
+user_service           | ◇ injected env (2) from .env
+user_service           | Server is running on http://localhost:3002
+store_service          | ◇ injected env (2) from .env
+notification_service   | ◇ injected env (2) from .env
+notification_service   | Notification service is running on http://localhost:3004
+payment_service        | ◇ injected env (2) from .env
+store_service          | Failed to start store service: Error [ERR_REQUIRE_ESM]: require() of ES Module /usr/src/app/node_modules/content-disposition/dist/index.js from /usr/src/app/node_modules/@fastify/static/index.js not supported.
+store_service          | Instead change the require of /usr/src/app/node_modules/content-disposition/dist/index.js in /usr/src/app/node_modules/@fastify/static/index.js to a dynamic import() which is available in all CommonJS modules.
+store_service          |     at Object.<anonymous> (/usr/src/app/node_modules/@fastify/static/index.js:12:20)
+payment_service        | Server is running on http://localhost:3003
+store_service          |     at Object.<anonymous> (/usr/src/app/node_modules/@fastify/swagger-ui/lib/routes.js:5:23)
+store_service          |     at fastifySwaggerUi (/usr/src/app/node_modules/@fastify/swagger-ui/index.js:15:26) {
+store_service          |   code: 'ERR_REQUIRE_ESM'
+store_service          | }
+store_service          | [nodemon] app crashed - waiting for file changes before starting...

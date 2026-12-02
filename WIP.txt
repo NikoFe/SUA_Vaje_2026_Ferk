@@ -26,3 +26,5 @@ new cart item notification toggle not working
 replace general authenticate middleware in notification to being called manually
 
 user registration without sessions
+
+product delete still happening even without admin privilages

@@ -8,10 +8,14 @@ services:
     container_name: server_service
     ports:
       - "3010:3010"
+    depends_on:
+      store_database:
+        condition: service_healthy
     environment:
-      DB_HOST: localhost
+      DB_HOST: store_database
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_STORE_NAME}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
 
       DB_PAYMENT_NAME: ${DB_PAYMENT_NAME}
@@ -29,9 +33,8 @@ services:
       MYSQL_STORE_DATABASE: ${MYSQL_STORE_DATABASE}
       MYSQL_USER_DATABASE: ${MYSQL_USER_DATABASE}
 
-      #DB_NAME: ${DB_STORE_NAME}
     volumes:
-      - /server/usr/src/app
+      - ./server:/usr/src/app
       - /usr/src/app/node_modules
     networks:
       - app_network

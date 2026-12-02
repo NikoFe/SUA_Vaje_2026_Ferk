@@ -35,7 +35,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 
-INSERT INTO `users` VALUES (201, 'user1','user1pass','user1email','user','no');
+INSERT INTO `users` VALUES (201, 'user1','user1pass','user1email','admin','no');
 UNLOCK TABLES;
 
 
